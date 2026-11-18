@@ -1,5 +1,5 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { StartRedirect } from "@/components/onboarding/StartRedirect";
 
 export default async function Home({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -12,7 +12,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
         <h1 className="text-4xl font-semibold text-ink">{t("name")}</h1>
         <p className="text-ink-tertiary">{t("tagline")}</p>
       </div>
-      <LanguageSwitcher />
+      <StartRedirect />
     </main>
   );
 }

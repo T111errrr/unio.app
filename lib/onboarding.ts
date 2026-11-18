@@ -29,3 +29,11 @@ export async function requestNotificationPermission(): Promise<NotificationResul
     return "unsupported";
   }
 }
+
+export function isOnboardingFinished(): boolean {
+  try {
+    return localStorage.getItem(ONBOARDING_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
