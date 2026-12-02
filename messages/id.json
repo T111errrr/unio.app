@@ -222,6 +222,14 @@
       "body": "Semua tugas, transaksi, dan catatanmu dihapus permanen dan tidak bisa dipulihkan. Ekspor datamu dulu bila perlu.",
       "type": "Ketik {word} untuk melanjutkan",
       "pending": "Penghapusan akun aktif setelah terhubung ke server"
+    },
+    "sub": {
+      "general": "Umum",
+      "appearance": "Tampilan",
+      "notifications": "Notifikasi",
+      "shortcuts": "Shortcuts & Siri",
+      "data": "Data",
+      "account": "Akun"
     }
   },
   "language": {

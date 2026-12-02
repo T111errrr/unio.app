@@ -108,17 +108,51 @@ export function SettingsScreen() {
     </header>
   );
 
-  const wrap = (children: ReactNode) => (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:pt-8 md:pb-10">
-      {back()}
-      {children}
-      {toast && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
-          <Toast message={toast} className="pointer-events-auto" />
-        </div>
-      )}
+  // Desktop (Figma 159:8457): sub-menu di kiri, isi di kanan. Mobile: tetap satu kolom dengan tombol kembali.
+  const SUB: { view: View; key: string; icon: IconName }[] = [
+    { view: "main", key: "general", icon: "nav-settings" },
+    { view: "appearance", key: "appearance", icon: "nav-today" },
+    { view: "notifications", key: "notifications", icon: "notifications" },
+    { view: "shortcuts", key: "shortcuts", icon: "mic" },
+    { view: "deleted", key: "data", icon: "folder" },
+    { view: "deleteAccount", key: "account", icon: "lock" },
+  ];
+  const subKey = SUB.find((x) => x.view === view)?.key ?? "general";
+  const shell = (children: ReactNode) => (
+    <div className="mx-auto w-full max-w-3xl px-4 pb-35 md:grid md:max-w-none md:grid-cols-[17rem_minmax(0,1fr)] md:gap-8 md:px-10 md:pt-9 md:pb-10">
+      <aside className="hidden md:block">
+        <h1 className="t-large-title">{t("title")}</h1>
+        <nav aria-label={t("title")} className="mt-6 flex flex-col gap-1">
+          {SUB.map((x) => {
+            const active = x.view === view;
+            return (
+              <button
+                key={x.view}
+                type="button"
+                aria-current={active ? "page" : undefined}
+                onClick={() => setView(x.view)}
+                className={cx("t-subheadline flex min-h-12 items-center gap-3 rounded-(--radius-l) px-3 text-left transition-colors duration-(--duration-fade)", active ? "bg-surface font-semibold shadow-(--shadow-card-soft)" : "hover:bg-field")}
+              >
+                <span className={cx("flex size-8 items-center justify-center rounded-(--radius-m)", active ? "bg-accent text-on-accent" : "text-ink-secondary")}><Icon name={x.icon} size="small" /></span>
+                {t(`sub.${x.key}`)}
+              </button>
+            );
+          })}
+        </nav>
+      </aside>
+      <div className="flex min-w-0 flex-col gap-4 md:max-w-3xl">
+        <div className="md:hidden">{back()}</div>
+        <h2 className="t-title-1 hidden pt-1 md:block">{t(`sub.${subKey}`)}</h2>
+        {children}
+        {toast && (
+          <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
+            <Toast message={toast} className="pointer-events-auto" />
+          </div>
+        )}
+      </div>
     </div>
   );
+  const wrap = (children: ReactNode) => shell(children);
 
   if (view === "appearance") {
     const opts: { v: Theme; label: string; icon?: IconName }[] = [
@@ -293,9 +327,8 @@ export function SettingsScreen() {
     );
   }
 
-  return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:pt-8 md:pb-10">
-      {back()}
+  return shell(
+    <>
       <div className="flex items-center gap-3 rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft)">
         <span aria-hidden className="t-title-2 flex size-14 shrink-0 items-center justify-center rounded-(--radius-card) bg-accent text-on-accent">J</span>
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -327,11 +360,6 @@ export function SettingsScreen() {
 
       {now && <ExportSheet open={exportOpen} onClose={() => setExportOpen(false)} txs={transactions} tasks={tasks} now={now} />}
       <Dialog open={signOut} onClose={() => setSignOut(false)} title={t("signOutTitle")} message={t("signOutBody")} confirmLabel={t("signOut")} onConfirm={() => router.push("/login")} />
-      {toast && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
-          <Toast message={toast} className="pointer-events-auto" />
-        </div>
-      )}
-    </div>
+    </>,
   );
 }

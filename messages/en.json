@@ -222,6 +222,14 @@
       "body": "All your tasks, transactions and notes are permanently deleted and can't be recovered. Export your data first if you need it.",
       "type": "Type {word} to continue",
       "pending": "Account deletion turns on once connected to the server"
+    },
+    "sub": {
+      "general": "General",
+      "appearance": "Appearance",
+      "notifications": "Notifications",
+      "shortcuts": "Shortcuts & Siri",
+      "data": "Data",
+      "account": "Account"
     }
   },
   "language": {
