@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Sheet } from "@/components/ui/Sheet";
 import { rupiah } from "@/lib/finance/calc";
 import { financeStore, type Transaction } from "@/lib/finance/store";
@@ -29,11 +30,29 @@ export function TransactionDetail({ tx, categoryLabel, unsynced, onClose, onDele
   }, [tx]);
   const shown = tx ?? last;
   const d = shown ? new Date(shown.at) : null;
+  function startEdit() {
+    if (!shown) return;
+    setNote(shown.note);
+    setAmount(new Intl.NumberFormat("id-ID").format(shown.amount));
+    setEditing(true);
+  }
   const sign = shown?.kind === "income" ? "+" : shown?.kind === "expense" ? "−" : "";
 
   return (
     <>
-      <FullScreen open={!!tx} onClose={onClose} title={t("txDetail")}>
+      <FullScreen open={!!tx} onClose={onClose} title={t("txDetail")}
+        right={
+          shown && (
+            <ActionMenu
+              label={t("more")}
+              items={[
+                { icon: "edit", label: t("edit"), onSelect: startEdit },
+                { icon: "delete", label: t("delete"), destructive: true, onSelect: () => onDelete(shown) },
+              ]}
+            />
+          )
+        }
+      >
         {shown && d && (
           <>
             <section className={`${CARD} flex flex-col items-center gap-2 text-center`}>

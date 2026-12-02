@@ -59,6 +59,22 @@ export const tasksStore = {
     set({ tasks: [task, ...state.tasks] });
     return id;
   },
+  /** Salin tugas (belum selesai, subtugas direset). Mengembalikan id salinan; null bila tugas tidak ada. */
+  duplicate(id: string, title?: string): string | null {
+    const src = state.tasks.find((t) => t.id === id);
+    if (!src) return null;
+    const copyId = `t${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const copy: Task = {
+      ...src,
+      id: copyId,
+      title: title ?? src.title,
+      done: false,
+      deletedAt: null,
+      subtasks: src.subtasks.map((s, i) => ({ ...s, id: `${copyId}s${i}`, done: false })),
+    };
+    set({ tasks: [copy, ...state.tasks] });
+    return copyId;
+  },
   /** Hapus permanen (hanya untuk Undo tugas yang baru ditambah). */
   discard(id: string) {
     set({ tasks: state.tasks.filter((t) => t.id !== id) });

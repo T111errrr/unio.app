@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Chip } from "@/components/ui/Chip";
@@ -20,6 +21,8 @@ type Props = {
   onClose: () => void;
   /** Minta konfirmasi hapus (dialog ada di layar induk). */
   onDelete: () => void;
+  /** Dipanggil setelah "Duplikat"; layar induk membuka salinannya. */
+  onDuplicated: (copyId: string) => void;
 };
 
 function toInput(due: string | null): string {
@@ -29,8 +32,30 @@ function toInput(due: string | null): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+/** Tombol "⋯" di Detail tugas: Duplikat dan Hapus (hapus meminta konfirmasi lewat dialog di layar induk). */
+export function TaskMoreMenu({ task, onDuplicated, onDelete }: { task: Task; onDuplicated: (copyId: string) => void; onDelete: () => void }) {
+  const td = useTranslations("tasks.detail");
+  const tc = useTranslations("common");
+  return (
+    <ActionMenu
+      label={td("more")}
+      items={[
+        {
+          icon: "duplicate",
+          label: td("duplicate"),
+          onSelect: () => {
+            const id = tasksStore.duplicate(task.id, `${task.title} (${td("copySuffix")})`);
+            if (id) onDuplicated(id);
+          },
+        },
+        { icon: "delete", label: tc("delete"), destructive: true, onSelect: onDelete },
+      ]}
+    />
+  );
+}
+
 /** Figma: Tasks — Detail (38:1677 mobile, 153:3750 panel desktop). Perubahan tersimpan otomatis. */
-export function TaskDetail({ task, showHeader = false, onClose, onDelete }: Props) {
+export function TaskDetail({ task, showHeader = false, onClose, onDelete, onDuplicated }: Props) {
   const t = useTranslations("tasks");
   const td = useTranslations("tasks.detail");
   const tc = useTranslations("common");
@@ -56,7 +81,7 @@ export function TaskDetail({ task, showHeader = false, onClose, onDelete }: Prop
       {showHeader && (
         <header className="flex items-center gap-2">
           <h2 className="t-headline flex-1">{td("title")}</h2>
-          <IconButton icon="more" label={td("more")} className="size-11" />
+          <TaskMoreMenu task={task} onDuplicated={onDuplicated} onDelete={onDelete} />
           <IconButton icon="close" label={tc("close")} className="size-11" onClick={onClose} />
         </header>
       )}

@@ -18,7 +18,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Toast } from "@/components/ui/Toast";
 import { Sheet } from "@/components/ui/Sheet";
 import { useMediaQuery } from "@/lib/use-media-query";
-import { TaskDetail } from "./TaskDetail";
+import { TaskDetail, TaskMoreMenu } from "./TaskDetail";
 import { TaskRow } from "./TaskRow";
 
 const CARD = "rounded-(--radius-card) border border-border bg-surface px-4 py-3 shadow-(--shadow-card-soft)";
@@ -212,11 +212,16 @@ export function TasksScreen() {
     </div>
       {openTask && wide && (
         <aside className="sticky top-8 rounded-(--radius-card) border border-border bg-surface p-5 shadow-(--shadow-card-soft)">
-          <TaskDetail key={openTask.id} task={openTask} showHeader onClose={() => setOpenId(null)} onDelete={() => setDeleteId(openTask.id)} />
+          <TaskDetail key={openTask.id} task={openTask} showHeader onClose={() => setOpenId(null)} onDelete={() => setDeleteId(openTask.id)} onDuplicated={(id) => setOpenId(id)} />
         </aside>
       )}
-      <Sheet open={!!openTask && !wide} onClose={() => setOpenId(null)} title={t("detail.title")}>
-        {openTask && !wide && <TaskDetail key={openTask.id} task={openTask} onClose={() => setOpenId(null)} onDelete={() => setDeleteId(openTask.id)} />}
+      <Sheet
+        open={!!openTask && !wide}
+        onClose={() => setOpenId(null)}
+        title={t("detail.title")}
+        action={openTask && !wide ? <TaskMoreMenu task={openTask} onDuplicated={(id) => setOpenId(id)} onDelete={() => setDeleteId(openTask.id)} /> : undefined}
+      >
+        {openTask && !wide && <TaskDetail key={openTask.id} task={openTask} onClose={() => setOpenId(null)} onDelete={() => setDeleteId(openTask.id)} onDuplicated={(id) => setOpenId(id)} />}
       </Sheet>
       <Dialog
         open={!!deleting}
