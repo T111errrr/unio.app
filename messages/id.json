@@ -385,7 +385,12 @@
     "errorBody": "Periksa koneksi internet, lalu coba lagi. Catatan yang belum tersimpan tetap aman di perangkat.",
     "budgetUsed": "{percent}% dari anggaran harian terpakai",
     "toastFailed": "Gagal memuat",
-    "search": "Cari"
+    "search": "Cari",
+    "dailyReview": "Daily Review",
+    "notifications": "Notifikasi",
+    "incomeShort": "Pemasukan",
+    "incomeWeek": "minggu ini",
+    "inboxSiri": "{count} entri dari Siri belum lengkap"
   },
   "notes": {
     "title": "Catatan",

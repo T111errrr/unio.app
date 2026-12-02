@@ -36,6 +36,7 @@ export function TasksScreen() {
   const [openId, setOpenId] = useState<string | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
   const [undoId, setUndoId] = useState<string | null>(null);
+  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
   const wide = useMediaQuery("(min-width: 1024px)");
   const openTask = tasks.find((x) => x.id === openId && !x.deletedAt) ?? null;
 
@@ -43,6 +44,11 @@ export function TasksScreen() {
     setNow(new Date());
     tasksStore.load(scenario);
   }, [scenario]);
+  // Sidebar desktop: "List > Kantor" membuka /tasks?list=kantor
+  const listParam = params.get("list");
+  useEffect(() => {
+    setList(listParam && (TASK_LISTS as readonly string[]).includes(listParam) ? (listParam as TaskListId) : "all");
+  }, [listParam]);
 
   const dateFmt = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }), [locale]);
   const timeFmt = useMemo(() => ({ format: (d: Date) => `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` }), []);
@@ -94,16 +100,26 @@ export function TasksScreen() {
   const emptyTitle = view === "done" ? t("emptyDone") : list === "all" ? t("emptyTitleAll") : t("emptyTitle", { list: listName(list) });
 
   return (
-    <div className={cx("mx-auto w-full px-4 pb-35 md:pt-8 md:pb-10", wide && openTask ? "grid max-w-6xl grid-cols-[1fr_380px] items-start gap-6" : "max-w-3xl")}>
+    <div className={cx("mx-auto w-full px-4 pb-35 md:max-w-none md:px-10 md:pt-9 md:pb-10", wide && openTask ? "grid grid-cols-[minmax(0,1fr)_26rem] items-start gap-4" : "max-w-3xl")}>
     <div className="flex min-w-0 flex-col gap-4">
-      <header className="flex min-h-15 items-center gap-2 py-2">
+      <header className="flex min-h-15 items-center gap-3 py-2">
         <div className="min-w-0 flex-1">
           <h1 className="t-large-title text-ink">{t("title")}</h1>
           {status === "ready" && (
-            <p className="t-accent-serif-sm hidden text-ink-secondary md:block">{t("summary", { count: upcomingCount, overdue: overdueCount })}</p>
+            <p className="t-accent-serif-sm hidden whitespace-nowrap text-ink-secondary md:block">{t("summary", { count: upcomingCount, overdue: overdueCount })}</p>
           )}
         </div>
         <IconButton icon="search" label={t("search")} className="size-11 md:hidden" />
+        <SegmentedControl
+          className="hidden w-72 shrink-0 md:flex"
+          label={t("views.label")}
+          value={view === "today" ? "upcoming" : view}
+          onChange={setView}
+          options={[
+            { value: "upcoming", label: t("views.upcoming"), icon: "checkbox-off" },
+            { value: "done", label: t("views.done"), icon: "check" },
+          ]}
+        />
         <div className="hidden shrink-0 md:block">
           <Button icon="add" fullWidth={false}>{t("newTask")}</Button>
         </div>
@@ -141,16 +157,6 @@ export function TasksScreen() {
           { value: "done", label: t("views.done") },
         ]}
       />
-      <SegmentedControl
-        className="hidden w-80 self-end md:flex"
-        label={t("views.label")}
-        value={view === "today" ? "upcoming" : view}
-        onChange={setView}
-        options={[
-          { value: "upcoming", label: t("views.upcoming"), icon: "checkbox-off" },
-          { value: "done", label: t("views.done"), icon: "check" },
-        ]}
-      />
 
       {status === "loading" && (
         <div className={cx(CARD, "flex flex-col gap-2")} aria-busy="true">
@@ -177,16 +183,38 @@ export function TasksScreen() {
         />
       )}
 
-      {status === "ready" && now && groups.map((g) => (
-        <section key={g.key ?? "done"} className={cx(CARD, "flex flex-col gap-1")}>
+      {status === "ready" && now && groups.length > 0 && (
+      <div className="flex flex-col gap-4 md:gap-1 md:rounded-(--radius-card) md:border md:border-border md:bg-surface md:p-5 md:shadow-(--shadow-card-soft)">
+      {groups.map((g) => {
+        const folded = collapsedGroups.has(g.key ?? "done");
+        return (
+        <section key={g.key ?? "done"} className={cx(CARD, "flex flex-col gap-1 md:rounded-none md:border-0 md:bg-transparent md:p-0 md:shadow-none")}>
           {g.key && (
-            <h2 className="t-headline py-2 text-ink">
-              {g.key === "today" || g.key === "tomorrow"
-                ? `${t(`groups.${g.key}`)} · ${dateFmt.format(new Date(now.getTime() + (g.key === "tomorrow" ? 86_400_000 : 0)))}`
-                : t(`groups.${g.key}`)}
+            <h2 className="t-headline text-ink">
+              <button
+                type="button"
+                aria-expanded={!folded}
+                onClick={() =>
+                  setCollapsedGroups((c) => {
+                    const n = new Set(c);
+                    if (folded) n.delete(g.key as string);
+                    else n.add(g.key as string);
+                    return n;
+                  })
+                }
+                className="pointer-events-none flex min-h-11 w-full items-center gap-2 py-2 text-left md:pointer-events-auto"
+              >
+                <span className="hidden md:inline-flex"><Icon name={folded ? "chevron-right" : "chevron-down"} size="small" /></span>
+                <span className="flex-1">
+                  {g.key === "today" || g.key === "tomorrow"
+                    ? `${t(`groups.${g.key}`)} · ${dateFmt.format(new Date(now.getTime() + (g.key === "tomorrow" ? 86_400_000 : 0)))}`
+                    : t(`groups.${g.key}`)}
+                </span>
+                <span className="t-footnote hidden rounded-(--radius-full) bg-field px-2 py-0.5 text-ink-secondary md:inline">{g.items.length}</span>
+              </button>
             </h2>
           )}
-          {g.items.map((task, i) => (
+          {!folded && g.items.map((task, i) => (
             <TaskRow
               key={task.id}
               title={task.title}
@@ -208,10 +236,13 @@ export function TasksScreen() {
             />
           ))}
         </section>
-      ))}
+        );
+      })}
+      </div>
+      )}
     </div>
       {openTask && wide && (
-        <aside className="sticky top-8 rounded-(--radius-card) border border-border bg-surface p-5 shadow-(--shadow-card-soft)">
+        <aside className="sticky top-8 max-h-[calc(100dvh-4rem)] overflow-y-auto rounded-(--radius-card) border border-border bg-surface p-5 shadow-(--shadow-card-soft)">
           <TaskDetail key={openTask.id} task={openTask} showHeader onClose={() => setOpenId(null)} onDelete={() => setDeleteId(openTask.id)} onDuplicated={(id) => setOpenId(id)} />
         </aside>
       )}

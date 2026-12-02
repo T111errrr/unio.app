@@ -385,7 +385,12 @@
     "errorBody": "Check your internet connection, then try again. Unsaved notes stay safe on your device.",
     "budgetUsed": "{percent}% of daily budget used",
     "toastFailed": "Failed to load",
-    "search": "Search"
+    "search": "Search",
+    "dailyReview": "Daily Review",
+    "notifications": "Notifications",
+    "incomeShort": "Income",
+    "incomeWeek": "this week",
+    "inboxSiri": "{count} entries from Siri need completing"
   },
   "notes": {
     "title": "Notes",

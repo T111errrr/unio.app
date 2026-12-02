@@ -1,6 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
+import { useInbox } from "@/lib/inbox/store";
+import { useTasks } from "@/lib/tasks/store";
+import { TASK_LISTS, type TaskListId } from "@/lib/tasks/types";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { cx } from "@/lib/cx";
@@ -19,7 +23,9 @@ type Props = {
 
 const ROW = "relative flex items-center rounded-(--radius-l) transition-colors duration-(--duration-fade) min-h-11";
 
-function NavLink({ item, variant, onNavigate }: { item: NavItem; variant: "full" | "rail"; onNavigate?: () => void }) {
+const LIST_EMOJI: Record<TaskListId, string> = { kantor: "💼", pribadi: "🏠", ide: "💡" };
+
+function NavLink({ item, variant, count, onNavigate }: { item: NavItem; variant: "full" | "rail"; count?: number; onNavigate?: () => void }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const active = isActive(pathname, item.href);
@@ -38,7 +44,10 @@ function NavLink({ item, variant, onNavigate }: { item: NavItem; variant: "full"
       )}
     >
       <Icon name={item.icon} size="small" />
-      {!rail && <span className="t-subheadline">{t(item.label)}</span>}
+      {!rail && <span className={cx("t-subheadline flex-1", active && "font-semibold")}>{t(item.label)}</span>}
+      {!rail && count ? (
+        <span className={cx("t-caption-1 rounded-(--radius-full) px-2 py-0.5", active ? "bg-on-card-dark/20 text-on-card-dark" : "bg-field text-ink-secondary")}>{count}</span>
+      ) : null}
     </Link>
   );
 }
@@ -47,7 +56,23 @@ function NavLink({ item, variant, onNavigate }: { item: NavItem; variant: "full"
 export function SidebarBody({ variant, onToggle, onCapture, onSearch, onNavigate }: Props) {
   const t = useTranslations("nav");
   const tApp = useTranslations("app");
+  const ts = useTranslations("state");
+  const tl = useTranslations("tasks.lists");
   const rail = variant === "rail";
+  const inboxCount = useInbox().items.length;
+  const { status, tasks } = useTasks();
+  const openTasks = status === "ready" ? tasks.filter((x) => !x.deletedAt && !x.done).length : 0;
+  const counts: Partial<Record<NavItem["href"], number>> = { "/inbox": inboxCount, "/tasks": openTasks };
+  const [clock, setClock] = useState("");
+  useEffect(() => {
+    const tick = () => {
+      const d = new Date();
+      setClock(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`);
+    };
+    tick();
+    const id = setInterval(tick, 30_000);
+    return () => clearInterval(id);
+  }, []);
 
   return (
     <nav
@@ -116,10 +141,30 @@ export function SidebarBody({ variant, onToggle, onCapture, onSearch, onNavigate
       <ul className="flex flex-col gap-1">
         {SIDEBAR_ITEMS.map((item) => (
           <li key={item.href}>
-            <NavLink item={item} variant={variant} onNavigate={onNavigate} />
+            <NavLink item={item} variant={variant} count={counts[item.href]} onNavigate={onNavigate} />
           </li>
         ))}
       </ul>
+
+      {!rail && (
+        <>
+          <p className="t-caption-1 px-3 pt-5 pb-1 tracking-wide text-ink-tertiary uppercase">{t("lists")}</p>
+          <ul className="flex flex-col">
+            {TASK_LISTS.map((id) => (
+              <li key={id}>
+                <Link
+                  href={{ pathname: "/tasks", query: { list: id } }}
+                  onClick={onNavigate}
+                  className="t-subheadline flex min-h-11 items-center gap-2.5 rounded-(--radius-l) px-3 text-ink transition-colors duration-(--duration-fade) hover:bg-field"
+                >
+                  <span aria-hidden>{LIST_EMOJI[id]}</span>
+                  {tl(id)}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
 
       <div className="flex-1" />
 
@@ -127,10 +172,16 @@ export function SidebarBody({ variant, onToggle, onCapture, onSearch, onNavigate
       <div className={cx("flex items-center pt-1", rail ? "justify-center" : "gap-2.5 pl-2")}>
         <span
           aria-hidden="true"
-          className="t-subheadline-em flex size-8 items-center justify-center rounded-(--radius-full) bg-field text-ink"
+          className="t-subheadline-em flex size-8 shrink-0 items-center justify-center rounded-(--radius-full) bg-field text-ink"
         >
           J
         </span>
+        {!rail && (
+          <span className="flex min-w-0 flex-col">
+            <span className="t-subheadline-em">Jeff</span>
+            <span className="t-caption-1 truncate text-ink-tertiary">{clock ? ts("synced", { time: clock }) : " "}</span>
+          </span>
+        )}
       </div>
     </nav>
   );
