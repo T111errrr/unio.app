@@ -154,7 +154,7 @@ export function TodayScreen() {
   }, [now]);
   const monthUsed = monthSpent(transactions, ref);
   const weekStart = week[0];
-  const weekIncome = weekStart ? transactions.filter((x) => x.kind === "income" && new Date(x.at) >= weekStart && new Date(x.at) <= ref).reduce((n, x) => n + x.amount, 0) : 0;
+  const weekIncome = weekStart ? transactions.filter((x) => x.kind === "income" && new Date(x.at) >= weekStart && dayDiff(x.at, ref) <= 0).reduce((n, x) => n + x.amount, 0) : 0;
   const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: "short" });
   const dateLong = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
 

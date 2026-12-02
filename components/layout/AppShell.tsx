@@ -16,6 +16,11 @@ import { TabBar } from "./TabBar";
 export function AppShell({ children }: { children: ReactNode }) {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [captureOpen, setCaptureOpen] = useState(false);
+  const [captureTab, setCaptureTab] = useState<"expense" | "income" | "task" | "note">("expense");
+  const openCapture = (tab: "expense" | "income" | "task" | "note" = "expense") => {
+    setCaptureTab(tab);
+    setCaptureOpen(true);
+  };
   const [searchOpen, setSearchOpen] = useState(false);
   const drawerRef = useRef<HTMLDialogElement>(null);
   const pathname = usePathname();
@@ -32,7 +37,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "n") {
         e.preventDefault();
-        setCaptureOpen(true);
+        openCapture();
       }
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
@@ -40,7 +45,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       }
     };
     const onSearch = () => setSearchOpen(true);
-    const onCapture = () => setCaptureOpen(true);
+    // Event "unio:capture" boleh membawa { tab: "task" } untuk membuka tab tertentu (mis. tombol "Tugas baru").
+    const onCapture = (e: Event) => openCapture((e as CustomEvent<{ tab?: "expense" | "income" | "task" | "note" }>).detail?.tab);
     window.addEventListener("keydown", onKey);
     window.addEventListener("unio:search", onSearch);
     window.addEventListener("unio:capture", onCapture);
@@ -57,16 +63,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-background text-ink md:flex">
       <aside className="sticky top-0 hidden h-dvh w-18 shrink-0 border-r border-divider md:block xl:hidden">
-        <SidebarBody variant="rail" onToggle={() => setDrawerOpen(true)} onSearch={() => setSearchOpen(true)} onCapture={() => setCaptureOpen(true)} />
+        <SidebarBody variant="rail" onToggle={() => setDrawerOpen(true)} onSearch={() => setSearchOpen(true)} onCapture={() => openCapture()} />
       </aside>
       <aside className="sticky top-0 hidden h-dvh w-62 shrink-0 border-r border-divider xl:block">
-        <SidebarBody variant="full" onSearch={() => setSearchOpen(true)} onCapture={() => setCaptureOpen(true)} />
+        <SidebarBody variant="full" onSearch={() => setSearchOpen(true)} onCapture={() => openCapture()} />
       </aside>
 
       <main className="min-w-0 flex-1">{children}</main>
 
-      <TabBar onCapture={() => setCaptureOpen(true)} />
-      <CaptureSheet open={captureOpen} onClose={() => setCaptureOpen(false)} />
+      <TabBar onCapture={() => openCapture()} />
+      <CaptureSheet initialTab={captureTab} open={captureOpen} onClose={() => setCaptureOpen(false)} />
       <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
 
       {/* Drawer sidebar (hanya relevan di 768–1279 px). Esc dan klik di luar menutup. */}
@@ -78,7 +84,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         }}
         className="motion-drawer fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-62 max-w-none overflow-hidden bg-surface p-0 text-ink shadow-(--shadow-large) xl:hidden"
       >
-        <SidebarBody variant="full" onToggle={() => setDrawerOpen(false)} onNavigate={() => setDrawerOpen(false)} onSearch={() => { setDrawerOpen(false); setSearchOpen(true); }} onCapture={() => { setDrawerOpen(false); setCaptureOpen(true); }} />
+        <SidebarBody variant="full" onToggle={() => setDrawerOpen(false)} onNavigate={() => setDrawerOpen(false)} onSearch={() => { setDrawerOpen(false); setSearchOpen(true); }} onCapture={() => { setDrawerOpen(false); openCapture(); }} />
       </dialog>
     </div>
   );

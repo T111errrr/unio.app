@@ -121,7 +121,7 @@ export function TasksScreen() {
           ]}
         />
         <div className="hidden shrink-0 md:block">
-          <Button icon="add" fullWidth={false}>{t("newTask")}</Button>
+          <Button icon="add" fullWidth={false} onClick={() => window.dispatchEvent(new CustomEvent("unio:capture", { detail: { tab: "task" } }))}>{t("newTask")}</Button>
         </div>
       </header>
 
@@ -179,6 +179,7 @@ export function TasksScreen() {
           title={emptyTitle}
           description={view === "done" ? undefined : t("emptyBody")}
           actionLabel={view === "done" ? undefined : t("addTask")}
+          onAction={() => window.dispatchEvent(new CustomEvent("unio:capture", { detail: { tab: "task" } }))}
           className="border border-border py-8"
         />
       )}
