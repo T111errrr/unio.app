@@ -16,6 +16,7 @@ import { tasksStore, useTasks } from "@/lib/tasks/store";
 import { ExportSheet } from "./ExportSheet";
 
 const CARD_P = "flex flex-col rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft)";
+const CARD_STATS = "flex flex-col rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft) md:border-0 md:bg-transparent md:p-0 md:shadow-none";
 const CARD_L = "flex flex-col gap-4 rounded-(--radius-card) border border-border bg-surface p-5 shadow-(--shadow-card-soft)";
 const CARD = "rounded-(--radius-card) border border-border bg-surface px-4 py-3 shadow-(--shadow-card-soft)";
 type Scenario = "default" | "empty" | "error" | "offline";
@@ -113,13 +114,34 @@ export function RecapScreen() {
   }
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:pt-8 md:pb-10">
-      <header className="flex items-center justify-between gap-2 py-2">
-        <h1 className="t-large-title">{t("title")}</h1>
-        <IconButton icon="export" label={t("exportTitle")} className="size-11 shrink-0" onClick={() => setExportOpen(true)} />
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:max-w-none md:px-10 md:pt-9 md:pb-10">
+      <header className="flex items-center justify-between gap-3 py-2">
+        <div className="min-w-0 flex-1">
+          <h1 className="t-large-title">{t("title")}</h1>
+          <p className="t-accent-serif-sm hidden text-ink-secondary md:block">{t("subtitle")}</p>
+        </div>
+        <SegmentedControl
+          className="hidden w-88 shrink-0 md:flex"
+          label={t("period")}
+          value={period}
+          onChange={(v) => {
+            setPeriod(v);
+            setAnchor(now);
+          }}
+          options={[
+            { value: "day", label: t("day"), icon: "checkbox-off" },
+            { value: "week", label: t("week"), icon: "check" },
+            { value: "month", label: t("month"), icon: "clock" },
+          ]}
+        />
+        <div className="hidden shrink-0 md:block">
+          <Button variant="secondary" icon="export" fullWidth={false} className="whitespace-nowrap" onClick={() => setExportOpen(true)}>{t("exportCsv")}</Button>
+        </div>
+        <IconButton icon="export" label={t("exportTitle")} className="size-11 shrink-0 md:hidden" onClick={() => setExportOpen(true)} />
       </header>
 
       <SegmentedControl
+        className="md:hidden"
         label={t("period")}
         value={period}
         onChange={(v) => {
@@ -133,10 +155,10 @@ export function RecapScreen() {
         ]}
       />
 
-      <div className="grid grid-cols-[44px_1fr_44px] items-center">
-        <IconButton icon="chevron-left" label={t("prev")} className="size-11" onClick={() => anchor && setAnchor(shift(period, anchor, -1))} />
-        <p className="t-headline text-center">{label}</p>
-        <IconButton icon="chevron-right" label={t("next")} className="size-11" disabled={isFuture} onClick={() => anchor && setAnchor(shift(period, anchor, 1))} />
+      <div className="grid grid-cols-[44px_1fr_44px] items-center md:flex md:justify-start md:gap-2">
+        <IconButton icon="chevron-left" label={t("prev")} className="size-11 md:size-14" onClick={() => anchor && setAnchor(shift(period, anchor, -1))} />
+        <p className="t-headline text-center md:px-2 md:text-left">{label}</p>
+        <IconButton icon="chevron-right" label={t("next")} className="size-11 md:size-14" disabled={isFuture} onClick={() => anchor && setAnchor(shift(period, anchor, 1))} />
       </div>
 
       {error ? (
@@ -161,8 +183,8 @@ export function RecapScreen() {
         </section>
       ) : (
         <>
-          <section className={CARD_P}>
-            <div className="grid grid-cols-2 gap-2.5">
+          <section className={CARD_STATS}>
+            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4 md:gap-4">
               {period !== "day" && (
                 <Stat icon="income" title={t("income")} value={compact(data.income)} sub={t(period === "week" ? "thisWeek" : "thisMonth")} />
               )}
@@ -173,13 +195,13 @@ export function RecapScreen() {
           </section>
 
           {period !== "day" && data.spent > 0 && (
-            <>
+            <div className="contents md:grid md:grid-cols-[minmax(0,1fr)_25rem] md:items-stretch md:gap-4">
               <section className={CARD_L}>
                 <div className="flex flex-col gap-0.5">
                   <p className="t-subheadline text-ink-secondary">{t(period === "week" ? "spendWeek" : "spendMonth")}</p>
                   <p className="t-title-2">{rupiah(data.spent)}</p>
                 </div>
-                <div className="flex h-35 items-end justify-between" role="img" aria-label={t("barsLabel")}>
+                <div className="flex h-35 items-end justify-between md:h-64" role="img" aria-label={t("barsLabel")}>
                   {data.bars.map((b, i) => (
                     <div key={i} className="flex h-full flex-col items-center justify-end gap-1.5">
                       <div className={cx("w-7 rounded-(--radius-m)", i === hiIdx ? "bg-accent" : "bg-field")} style={{ height: `${Math.max(Math.round((b.value / maxBar) * 100), 3)}%` }} />
@@ -216,7 +238,7 @@ export function RecapScreen() {
                   </ul>
                 </div>
               </section>
-            </>
+            </div>
           )}
 
           {period === "day" && (

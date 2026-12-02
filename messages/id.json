@@ -652,6 +652,7 @@
       "status": "Status",
       "done": "Selesai",
       "open": "Belum"
-    }
+    },
+    "subtitle": "Lihat polanya, bukan cuma angkanya."
   }
 }
