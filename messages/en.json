@@ -398,7 +398,9 @@
     "notifications": "Notifications",
     "incomeShort": "Income",
     "incomeWeek": "this week",
-    "inboxSiri": "{count} entries from Siri need completing"
+    "inboxSiri": "{count} entries from Siri need completing",
+    "offlineBanner": "You're offline. 1 entry is saved on this device and will sync automatically.",
+    "syncNow": "Sync now"
   },
   "notes": {
     "title": "Notes",

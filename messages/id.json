@@ -398,7 +398,9 @@
     "notifications": "Notifikasi",
     "incomeShort": "Pemasukan",
     "incomeWeek": "minggu ini",
-    "inboxSiri": "{count} entri dari Siri belum lengkap"
+    "inboxSiri": "{count} entri dari Siri belum lengkap",
+    "offlineBanner": "Kamu sedang offline. 1 entri disimpan di perangkat dan akan disinkronkan otomatis.",
+    "syncNow": "Coba sinkron"
   },
   "notes": {
     "title": "Catatan",

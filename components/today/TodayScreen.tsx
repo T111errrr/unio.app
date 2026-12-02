@@ -37,9 +37,9 @@ const rupiah = (n: number) => new Intl.NumberFormat("id-ID").format(n);
 const short = (n: number) =>
   n >= 1_000_000 ? `${+(n / 1_000_000).toFixed(1)} jt` : n >= 1000 ? `${Math.round(n / 1000)} rb` : String(n);
 
-function CardHeader({ title, action }: { title: string; action?: ReactNode }) {
+function CardHeader({ title, action, hideOnDesktop = false }: { title: string; action?: ReactNode; hideOnDesktop?: boolean }) {
   return (
-    <div className="flex items-center justify-between gap-2 py-2">
+    <div className={cx("flex items-center justify-between gap-2 py-2", hideOnDesktop && "lg:hidden")}>
       <h2 className="t-headline">{title}</h2>
       {action}
     </div>
@@ -152,9 +152,10 @@ export function TodayScreen() {
       return d;
     });
   }, [now]);
+  const showInbox = !empty && !unsynced && inboxCount > 0;
   const monthUsed = monthSpent(transactions, ref);
   const weekStart = week[0];
-  const weekIncome = weekStart ? transactions.filter((x) => x.kind === "income" && new Date(x.at) >= weekStart && dayDiff(x.at, ref) <= 0).reduce((n, x) => n + x.amount, 0) : 0;
+  const weekIncome = weekStart && !empty ? transactions.filter((x) => x.kind === "income" && new Date(x.at) >= weekStart && dayDiff(x.at, ref) <= 0).reduce((n, x) => n + x.amount, 0) : 0;
   const weekdayShort = new Intl.DateTimeFormat(locale, { weekday: "short" });
   const dateLong = new Intl.DateTimeFormat(locale, { weekday: "long", day: "numeric", month: "long" });
 
@@ -189,6 +190,14 @@ export function TodayScreen() {
         </div>
       </header>
 
+      {unsynced && !error && !loading && (
+        <div role="status" className="hidden items-center gap-3 rounded-(--radius-card) bg-field px-5 py-3 md:flex">
+          <Icon name="not-synced" />
+          <p className="t-subheadline flex-1">{t("offlineBanner")}</p>
+          <Button variant="secondary" icon="retry" fullWidth={false} className="whitespace-nowrap" onClick={() => tasksStore.retrySync()}>{t("syncNow")}</Button>
+        </div>
+      )}
+
       <div className={cx(CARD, "flex justify-between px-2 md:hidden")} role="group" aria-label={t("week")}>
         {week.map((d) => {
           const isToday = now ? dayDiff(d.toISOString(), now) === 0 : false;
@@ -214,7 +223,7 @@ export function TodayScreen() {
           </span>
           <h3 className="t-title-3">{t("errorTitle")}</h3>
           <p className="t-subheadline text-ink-secondary">{t("errorBody")}</p>
-          <Button icon="retry" onClick={() => tasksStore.load(scenario)}>
+          <Button icon="retry" fullWidth={false} className="px-8" onClick={() => tasksStore.load(scenario)}>
             {tcap("retry")}
           </Button>
         </section>
@@ -227,7 +236,7 @@ export function TodayScreen() {
       ) : (
         <>
           {/* Desktop (Figma 151:347): 4 kartu - Pengeluaran, Tugas, Pemasukan, Inbox */}
-          <div className="hidden gap-4 md:grid md:grid-cols-4">
+          <div className={cx("hidden gap-4 md:grid", showInbox ? "md:grid-cols-4" : "md:grid-cols-3")}>
             <div className="flex flex-col gap-3.5 rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft)">
               <div className="flex items-center gap-2">
                 <Icon name="nav-finance" size="small" />
@@ -261,7 +270,7 @@ export function TodayScreen() {
                 <span className="t-caption-1 text-ink-secondary">{t("incomeWeek")}</span>
               </div>
             </div>
-            {!empty && inboxCount > 0 ? (
+            {showInbox && (
               <Link href="/inbox" className="flex items-center gap-3 rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft)">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-(--radius-card-inner) bg-field">
                   <Icon name="nav-inbox" size="small" />
@@ -272,8 +281,6 @@ export function TodayScreen() {
                 </span>
                 <span className="text-ink-tertiary"><Icon name="chevron-right" size="small" /></span>
               </Link>
-            ) : (
-              <span aria-hidden />
             )}
           </div>
 
@@ -318,10 +325,10 @@ export function TodayScreen() {
             </Link>
           )}
 
-          <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-4">
+          <div className={cx("contents lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-4", empty ? "lg:items-stretch" : "lg:items-start")}>
             <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4">
-          <section className={cx(CARD_P, "gap-1")}>
-            <CardHeader title={t("tasksToday")} action={<SeeAll href="/tasks" label={t("seeAll")} />} />
+          <section className={cx(CARD_P, "gap-1", todayTasks.length === 0 && "lg:flex-1 lg:justify-center")}>
+            <CardHeader title={t("tasksToday")} hideOnDesktop={todayTasks.length === 0} action={<SeeAll href="/tasks" label={t("seeAll")} />} />
             {todayTasks.length === 0 ? (
               <EmptyBlock icon="nav-tasks" title={t("emptyTasksTitle")} body={tt("emptyBody")} action={tt("addTask")} href="/tasks" />
             ) : (
@@ -418,8 +425,9 @@ export function TodayScreen() {
             <Link href="/finance" className="t-body-em mt-2 flex h-14 items-center justify-center rounded-(--radius-control) bg-surface text-ink">{tf("seeDetail")}</Link>
           </section>
 
-          <section className={cx(CARD_P, "gap-1")}>
+          <section className={cx(CARD_P, "gap-1", todayTx.length === 0 && "lg:flex-1 lg:justify-center")}>
             <CardHeader
+              hideOnDesktop={todayTx.length === 0}
               title={t("txToday")}
               action={
                 unsynced ? (
@@ -461,12 +469,12 @@ export function TodayScreen() {
       )}
 
       {unsynced && !error && !loading && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
+        <div className="pointer-events-none fixed md:hidden inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
           <Toast type="notSynced" message={tt("unsynced")} actionLabel={tcap("retry")} onAction={() => tasksStore.retrySync()} className="pointer-events-auto" />
         </div>
       )}
       {error && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
+        <div className="pointer-events-none fixed md:hidden inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
           <Toast type="error" message={t("toastFailed")} actionLabel={tcap("retry")} onAction={() => tasksStore.load(scenario)} className="pointer-events-auto" />
         </div>
       )}
