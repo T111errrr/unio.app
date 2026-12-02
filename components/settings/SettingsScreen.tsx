@@ -30,6 +30,22 @@ const SHORTCUTS: { key: ShortcutKey; icon: IconName; hint: boolean }[] = [
   { key: "summary", icon: "mic", hint: false },
 ];
 
+/** Gambar mini tema untuk kartu pilihan di desktop (Figma 159:8641). */
+function ThemePreview({ kind }: { kind: Theme }) {
+  const pane = (dark: boolean) => (
+    <div className={cx("flex flex-1 flex-col gap-2 p-3", dark ? "bg-card-dark" : "bg-surface-inset")}>
+      {[0, 1, 2].map((i) => (
+        <div key={i} className={cx("h-4 rounded-(--radius-m)", dark ? "bg-on-card-dark/15" : "bg-surface")} />
+      ))}
+    </div>
+  );
+  return (
+    <div aria-hidden className="flex h-32 overflow-hidden rounded-(--radius-card-inner)">
+      {kind === "light" ? pane(false) : kind === "dark" ? pane(true) : <>{pane(false)}{pane(true)}</>}
+    </div>
+  );
+}
+
 function Group({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-4">
@@ -162,12 +178,30 @@ export function SettingsScreen() {
     ];
     return wrap(
       <>
-        <div className={CARD}>
+        <div role="radiogroup" aria-label={t("views.appearance")} className="hidden gap-4 lg:grid lg:grid-cols-3">
+          {opts.map((o) => (
+            <button
+              key={o.v}
+              type="button"
+              role="radio"
+              aria-checked={theme === o.v}
+              onClick={() => setTheme(o.v)}
+              className={cx("flex flex-col gap-3 rounded-(--radius-card) border-2 bg-surface p-3 text-left shadow-(--shadow-card-soft)", theme === o.v ? "border-accent" : "border-transparent")}
+            >
+              <ThemePreview kind={o.v} />
+              <span className="t-subheadline-em flex items-center gap-2 px-1 pb-1">
+                <span aria-hidden className={cx("size-4 rounded-(--radius-full) border-2", theme === o.v ? "border-accent bg-accent" : "border-ink-tertiary")} />
+                {o.label}
+              </span>
+            </button>
+          ))}
+        </div>
+        <div className={cx(CARD, "lg:hidden")}>
           {opts.map((o, i) => (
             <ListRow key={o.v} title={o.label} leadingIcon={o.icon} trailing={theme === o.v ? "check" : "none"} checked={theme === o.v} showDivider={i < opts.length - 1} onClick={() => setTheme(o.v)} />
           ))}
         </div>
-        <p className="t-footnote px-4 text-ink-secondary">{t("themeNote")}</p>
+        <p className="t-footnote px-4 text-ink-secondary lg:hidden">{t("themeNote")}</p>
         <Group title={t("language")}>
           {(["id", "en"] as const).map((l, i) => (
             <ListRow key={l} title={l === "id" ? "Bahasa Indonesia" : "English"} trailing={locale === l ? "check" : "none"} checked={locale === l} showDivider={i === 0} onClick={() => {

@@ -130,7 +130,8 @@ body {
 
   /* Masuk halaman dan Toast. */
   .motion-page {
-    animation: unio-page-in var(--duration-fade) var(--ease-ios) both;
+    /* backwards (bukan both): setelah selesai, tidak ada transform tersisa yang membuat elemen fixed (toast) ikut bergeser bersama halaman. */
+    animation: unio-page-in var(--duration-fade) var(--ease-ios) backwards;
   }
   .motion-toast {
     animation: unio-toast-in var(--duration-sheet) var(--ease-ios) both;
