@@ -477,7 +477,13 @@
     "emptyTitle": "Inbox bersih ✨",
     "emptyBody": "Semua entri dari Siri sudah tercatat lengkap.",
     "errorTitle": "Gagal memuat Inbox",
-    "errorBody": "Periksa koneksi internet, lalu coba lagi."
+    "errorBody": "Periksa koneksi internet, lalu coba lagi.",
+    "panelTitle": "Lengkapi entri",
+    "fromSiri": "Dari {source}: \"{raw}\"",
+    "skip": "Lewati",
+    "save": "Simpan",
+    "deleteAll": "Hapus semua",
+    "pocketRequired": "Wajib dipilih sebelum disimpan"
   },
   "search": {
     "title": "Pencarian",

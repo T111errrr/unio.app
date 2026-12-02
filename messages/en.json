@@ -477,7 +477,13 @@
     "emptyTitle": "Inbox is clear ✨",
     "emptyBody": "All entries from Siri are fully logged.",
     "errorTitle": "Couldn't load Inbox",
-    "errorBody": "Check your internet connection, then try again."
+    "errorBody": "Check your internet connection, then try again.",
+    "panelTitle": "Complete entry",
+    "fromSiri": "From {source}: \"{raw}\"",
+    "skip": "Skip",
+    "save": "Save",
+    "deleteAll": "Delete all",
+    "pocketRequired": "Required before saving"
   },
   "search": {
     "title": "Search",

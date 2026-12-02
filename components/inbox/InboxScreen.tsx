@@ -15,6 +15,7 @@ import { cx } from "@/lib/cx";
 import { financeStore } from "@/lib/finance/store";
 import { inboxStore, useInbox, type InboxItem } from "@/lib/inbox/store";
 import { tasksStore } from "@/lib/tasks/store";
+import { useMediaQuery } from "@/lib/use-media-query";
 
 const CARD = "rounded-(--radius-card) border border-border bg-surface px-4 py-3 shadow-(--shadow-card-soft)";
 const POCKETS = ["Cash", "Bank Jago", "Superbank"];
@@ -37,6 +38,8 @@ export function InboxScreen() {
   const [fixId, setFixId] = useState<string | null>(null);
   const [undo, setUndo] = useState<{ item: InboxItem; label: string; revert?: () => void } | null>(null);
   const [now, setNow] = useState<Date | null>(null);
+  const [selId, setSelId] = useState<string | null>(null);
+  const wide = useMediaQuery("(min-width: 768px)");
 
   useEffect(() => {
     setNow(new Date());
@@ -51,6 +54,8 @@ export function InboxScreen() {
   const counts = { all: items.length, expense: items.filter((i) => i.kind === "expense").length, task: items.filter((i) => i.kind === "task").length };
   const shown = items.filter((i) => filter === "all" || i.kind === filter);
   const fixing = items.find((i) => i.id === fixId) ?? null;
+  // Desktop: entri terpilih di panel kanan (default entri pertama).
+  const selected = wide ? (shown.find((i) => i.id === selId) ?? shown[0] ?? null) : null;
   const dateFmt = useMemo(() => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "short" }), [locale]);
 
   function when(i: InboxItem) {
@@ -73,22 +78,36 @@ export function InboxScreen() {
   function complete(i: InboxItem, pocket: string, category: string) {
     const taken = inboxStore.take(i.id);
     if (!taken) return;
-    const id = financeStore.add({ kind: "expense", amount: i.amount ?? 0, category, note: i.raw.replace(/^(rp)?\s*[\d.,]+\s*(rb|ribu|k|jt|juta)?\s*/i, "") || i.raw, pocket });
+    const id = financeStore.add({ kind: "expense", amount: i.amount ?? 0, category, note: i.raw.replace(/^(rp)?\s*[\d.,]+\s*((rb|ribu|k|jt|juta)\b)?\s*/i, "") || i.raw, pocket });
     setUndo({ item: taken, label: t("completed"), revert: () => financeStore.remove(id) });
     setFixId(null);
+  }
+
+  function removeAll() {
+    const all = [...items];
+    const first = all.shift();
+    if (!first) return;
+    all.forEach((i) => inboxStore.take(i.id));
+    const taken = inboxStore.take(first.id);
+    if (taken) setUndo({ item: taken, label: t("deleted"), revert: () => all.forEach((i) => inboxStore.put(i)) });
   }
 
   const loading = status === "loading";
   const error = status === "error";
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:pt-8 md:pb-10">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:max-w-none md:px-10 md:pt-9 md:pb-10">
       <header className="grid grid-cols-[44px_1fr_44px] items-center gap-2 py-2 md:hidden">
         <IconButton icon="chevron-left" label={tc("back")} className="size-11" onClick={() => router.back()} />
         <h1 className="t-headline text-center">{t("title")}</h1>
         <span aria-hidden className="size-11" />
       </header>
-      <h1 className="t-large-title hidden md:block">{t("title")}</h1>
+      <div className="hidden items-start justify-between gap-3 md:flex">
+        <h1 className="t-large-title">{t("title")}</h1>
+        {items.length > 0 && !loading && !error && (
+          <Button variant="secondary" icon="delete" fullWidth={false} className="whitespace-nowrap" onClick={removeAll}>{t("deleteAll")}</Button>
+        )}
+      </div>
 
       {error ? (
         <section role="alert" className={cx(CARD, "flex flex-col items-center gap-2 pb-4 text-center")}>
@@ -128,8 +147,33 @@ export function InboxScreen() {
               </button>
             ))}
           </div>
+          <div className="contents md:grid md:grid-cols-[minmax(0,1fr)_26rem] md:items-start md:gap-4">
+          <div className="contents md:flex md:min-w-0 md:flex-col md:gap-3">
           {shown.map((i) => (
-            <section key={i.id} className={cx(CARD, "flex flex-col gap-2.5 py-4")}>
+            <button
+              key={`row-${i.id}`}
+              type="button"
+              onClick={() => setSelId(i.id)}
+              aria-current={selected?.id === i.id ? "true" : undefined}
+              className={cx(
+                "hidden min-h-18 items-center gap-3 rounded-(--radius-card) border bg-surface px-4 py-3 text-left shadow-(--shadow-card-soft) md:flex",
+                selected?.id === i.id ? "border-2 border-accent" : "border-border",
+              )}
+            >
+              <span className="flex size-9 shrink-0 items-center justify-center rounded-(--radius-m) bg-field">
+                <Icon name={i.kind === "task" ? "nav-tasks" : "nav-finance"} size="small" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="t-headline block truncate">{i.raw}</span>
+                <span className="t-footnote block text-ink-secondary">{i.source} · {when(i)}</span>
+              </span>
+              <Badge type={i.issue === "date" ? "info" : "warning"}>
+                {i.issue === "date" && i.dateHint ? t("dateRead", { date: dateFmt.format(new Date(i.dateHint)) }) : t(`issue.${i.issue}`)}
+              </Badge>
+            </button>
+          ))}
+          {shown.map((i) => (
+            <section key={i.id} className={cx(CARD, "flex flex-col gap-2.5 py-4 md:hidden")}>
               <div className="flex items-center gap-2.5">
                 <span className="flex size-9 items-center justify-center rounded-(--radius-m) bg-field">
                   <Icon name={i.kind === "task" ? "nav-tasks" : "nav-finance"} size="small" />
@@ -154,10 +198,40 @@ export function InboxScreen() {
               </div>
             </section>
           ))}
+          </div>
+          {selected && (
+            <aside className="sticky top-8 hidden flex-col gap-4 rounded-(--radius-card) border border-border bg-surface p-6 shadow-(--shadow-card-soft) md:flex">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="t-headline">{t("panelTitle")}</h2>
+                <IconButton icon="delete" label={t("delete")} className="size-11" onClick={() => remove(selected)} />
+              </div>
+              {selected.kind === "task" ? (
+                <>
+                  <p className="t-title-2 pt-4">{selected.title ?? selected.raw}</p>
+                  {selected.dateHint && <Badge type="info">{t("dateRead", { date: dateFmt.format(new Date(selected.dateHint)) })}</Badge>}
+                  <p className="t-footnote text-ink-secondary">{t("fromSiri", { source: selected.source, raw: selected.raw })}</p>
+                  <div className="grid grid-cols-2 gap-3 pt-6">
+                    <Button variant="secondary" onClick={() => setSelId(shown.find((x) => x.id !== selected.id)?.id ?? null)}>{t("skip")}</Button>
+                    <Button icon="check" onClick={() => saveTask(selected)}>{t("save")}</Button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="flex flex-col items-center gap-1 pt-2">
+                    <p className="flex items-baseline gap-2"><span className="t-title-3 text-ink-secondary">Rp</span><span className="t-large-title">−{new Intl.NumberFormat("id-ID").format(selected.amount ?? 0)}</span></p>
+                    <p className="t-accent-serif-sm text-ink-secondary">{selected.raw.replace(/^(rp)?\s*[\d.,]+\s*((rb|ribu|k|jt|juta)\b)?\s*/i, "") || selected.raw}</p>
+                  </div>
+                  <p className="t-footnote text-ink-secondary">{t("fromSiri", { source: selected.source, raw: selected.raw })}</p>
+                  <CompleteForm key={selected.id} item={selected} onSave={complete} onSkip={() => setSelId(shown.find((x) => x.id !== selected.id)?.id ?? null)} />
+                </>
+              )}
+            </aside>
+          )}
+          </div>
         </>
       )}
 
-      <CompleteSheet item={fixing} onClose={() => setFixId(null)} onSave={complete} />
+      <CompleteSheet item={wide ? null : fixing} onClose={() => setFixId(null)} onSave={complete} />
 
       {(undo || (unsynced && !loading && !error)) && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
@@ -183,43 +257,56 @@ export function InboxScreen() {
 
 function CompleteSheet({ item, onClose, onSave }: { item: InboxItem | null; onClose: () => void; onSave: (i: InboxItem, pocket: string, category: string) => void }) {
   const t = useTranslations("inbox");
+  return (
+    <Sheet open={!!item} onClose={onClose} title={t("complete")}>
+      {item && (
+        <div className="flex flex-col gap-4">
+          <p className="t-body-em">{item.raw}</p>
+          <CompleteForm key={item.id} item={item} onSave={onSave} />
+        </div>
+      )}
+    </Sheet>
+  );
+}
+
+/** Pilih kantong + kategori, lalu simpan. Dipakai di Sheet (mobile) dan panel kanan (desktop). */
+function CompleteForm({ item, onSave, onSkip }: { item: InboxItem; onSave: (i: InboxItem, pocket: string, category: string) => void; onSkip?: () => void }) {
+  const t = useTranslations("inbox");
   const tcap = useTranslations("capture");
   const [pocket, setPocket] = useState<string | null>(null);
-  const [category, setCategory] = useState<string | null>(null);
-
-  useEffect(() => {
-    setPocket(null);
-    setCategory(item?.category ?? null);
-  }, [item]);
+  const [category, setCategory] = useState<string | null>(item.category ?? null);
 
   const ready = !!pocket && !!category;
   const chip = (on: boolean) =>
     cx("t-footnote-em relative h-9 rounded-(--radius-m) px-4 before:absolute before:-inset-y-1 before:inset-x-0 before:content-['']", on ? "bg-accent text-on-accent" : "bg-field text-ink");
 
   return (
-    <Sheet open={!!item} onClose={onClose} title={t("complete")}>
-      {item && (
-        <div className="flex flex-col gap-4">
-          <p className="t-body-em">{item.raw}</p>
-          <div className="flex flex-col gap-2">
-            <p className="t-subheadline text-ink-secondary">{t("pickPocket")}</p>
-            <div className="flex flex-wrap gap-2">
-              {POCKETS.map((p) => (
-                <button key={p} type="button" aria-pressed={pocket === p} onClick={() => setPocket(p)} className={chip(pocket === p)}>{p}</button>
-              ))}
-            </div>
-          </div>
-          <div className="flex flex-col gap-2">
-            <p className="t-subheadline text-ink-secondary">{t("pickCategory")}</p>
-            <div className="flex flex-wrap gap-2">
-              {CATEGORIES.map((c) => (
-                <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)} className={chip(category === c)}>{tcap(`cat.${c}`)}</button>
-              ))}
-            </div>
-          </div>
-          <Button disabled={!ready} onClick={() => ready && onSave(item, pocket, category)}>{t("saveExpense")}</Button>
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-2">
+        <p className="t-subheadline text-ink-secondary">{t("pickPocket")}</p>
+        <div className="flex flex-wrap gap-2">
+          {POCKETS.map((p) => (
+            <button key={p} type="button" aria-pressed={pocket === p} onClick={() => setPocket(p)} className={chip(pocket === p)}>{p}</button>
+          ))}
         </div>
+        {!pocket && onSkip && <p className="t-caption-1 text-ink-tertiary">{t("pocketRequired")}</p>}
+      </div>
+      <div className="flex flex-col gap-2">
+        <p className="t-subheadline text-ink-secondary">{t("pickCategory")}</p>
+        <div className="flex flex-wrap gap-2">
+          {CATEGORIES.map((c) => (
+            <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)} className={chip(category === c)}>{tcap(`cat.${c}`)}</button>
+          ))}
+        </div>
+      </div>
+      {onSkip ? (
+        <div className="grid grid-cols-2 gap-3 pt-4">
+          <Button variant="secondary" onClick={onSkip}>{t("skip")}</Button>
+          <Button icon="check" disabled={!ready} onClick={() => ready && onSave(item, pocket, category)}>{t("save")}</Button>
+        </div>
+      ) : (
+        <Button disabled={!ready} onClick={() => ready && onSave(item, pocket, category)}>{t("saveExpense")}</Button>
       )}
-    </Sheet>
+    </div>
   );
 }
