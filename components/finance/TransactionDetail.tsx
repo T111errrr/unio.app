@@ -40,7 +40,7 @@ export function TransactionDetail({ tx, categoryLabel, unsynced, onClose, onDele
 
   return (
     <>
-      <FullScreen open={!!tx} onClose={onClose} title={t("txDetail")}
+      <FullScreen open={!!tx} onClose={onClose} desktop="drawer" title={t("txDetail")}
         right={
           shown && (
             <ActionMenu

@@ -2,12 +2,24 @@
 
 import { useEffect, useRef, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
+import { cx } from "@/lib/cx";
 import { IconButton } from "@/components/ui/IconButton";
 
-type Props = { open: boolean; onClose: () => void; title: string; right?: ReactNode; children: ReactNode };
+type Props = {
+  open: boolean;
+  onClose: () => void;
+  title: string;
+  right?: ReactNode;
+  /**
+   * Di desktop: `drawer` = panel kanan (Figma "Detail transaksi" 155:5517),
+   * `page` = menutupi area utama di sebelah sidebar (Figma "Detail kantong" 154:4835, "Atur budget" 154:5170).
+   */
+  desktop?: "drawer" | "page";
+  children: ReactNode;
+};
 
-/** Layar penuh di mobile (judul di tengah, slot kiri/kanan 44 px); modal di tengah di desktop. */
-export function FullScreen({ open, onClose, title, right, children }: Props) {
+/** Layar penuh di mobile (judul di tengah, slot kiri/kanan 44 px); drawer kanan atau halaman di desktop. */
+export function FullScreen({ open, onClose, title, right, desktop = "page", children }: Props) {
   const tc = useTranslations("common");
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -16,20 +28,45 @@ export function FullScreen({ open, onClose, title, right, children }: Props) {
     if (open && !d.open) d.showModal();
     if (!open && d.open) d.close();
   }, [open]);
+  const drawer = desktop === "drawer";
   return (
     <dialog
       ref={ref}
       onClose={onClose}
+      onClick={(event) => {
+        // Drawer: klik di area gelap menutup.
+        if (drawer && event.target === event.currentTarget) onClose();
+      }}
       aria-label={title}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink md:m-auto md:h-[88dvh] md:max-w-xl md:rounded-(--radius-card)"
+      className={cx(
+        "fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink",
+        drawer
+          ? "md:inset-y-0 md:right-0 md:left-auto md:w-104 md:rounded-l-(--radius-card) md:bg-surface"
+          : "md:left-18 md:w-auto xl:left-62 md:backdrop:bg-transparent",
+      )}
     >
       <div className="flex h-full flex-col">
-        <header className="grid grid-cols-[44px_1fr_44px] items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2">
-          <IconButton icon="chevron-left" label={tc("back")} onClick={onClose} className="size-11" />
-          <h2 className="t-headline truncate text-center">{title}</h2>
-          <div className="flex size-11 items-center justify-center">{right}</div>
+        <header className={cx("grid grid-cols-[44px_1fr_44px] items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2", drawer && "md:flex md:px-7 md:pt-7")}>
+          <IconButton icon="chevron-left" label={tc("back")} onClick={onClose} className={cx("size-11", drawer && "md:hidden")} />
+          <h2 className={cx("t-headline truncate text-center", drawer && "md:flex-1 md:text-left")}>{title}</h2>
+          <div className="flex items-center justify-center gap-2">
+            {right}
+            {drawer && (
+              <>
+                <kbd className="t-caption-1 hidden rounded-(--radius-s) bg-field px-1.5 py-0.5 font-sans text-ink-secondary md:inline">Esc</kbd>
+                <IconButton icon="close" label={tc("close")} onClick={onClose} className="hidden size-11 md:inline-flex" />
+              </>
+            )}
+          </div>
         </header>
-        <div className="flex flex-1 flex-col gap-4 overflow-y-auto px-4 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]">{children}</div>
+        <div
+          className={cx(
+            "flex flex-1 flex-col gap-4 overflow-y-auto px-4 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]",
+            drawer ? "md:px-7" : "md:mx-auto md:w-full md:max-w-3xl md:px-10 md:pt-4",
+          )}
+        >
+          {children}
+        </div>
       </div>
     </dialog>
   );

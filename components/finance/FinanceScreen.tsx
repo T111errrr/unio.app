@@ -53,6 +53,7 @@ export function FinanceScreen() {
   const ref = now ?? new Date(0);
   const spent = monthSpent(transactions, ref);
   const ratio = budget.monthly ? spent / budget.monthly : 0;
+  const daysLeft = Math.max(new Date(ref.getFullYear(), ref.getMonth() + 1, 0).getDate() - ref.getDate(), 0);
   const pocket = pockets.find((p) => p.id === pocketId) ?? null;
   const tx = transactions.find((x) => x.id === txId) ?? null;
   const monthName = new Intl.DateTimeFormat(locale, { month: "short" }).format(ref).toUpperCase().replace(".", "");
@@ -86,10 +87,19 @@ export function FinanceScreen() {
   const empty = status === "ready" && pockets.length === 0;
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:pt-8 md:pb-10">
-      <header className="flex items-center justify-between gap-2 py-2">
-        <h1 className="t-large-title">{t("title")}</h1>
-        <IconButton icon="search" label={t("search")} className="size-11 shrink-0" onClick={() => window.dispatchEvent(new Event("unio:search"))} />
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:max-w-none md:px-10 md:pt-9 md:pb-10">
+      <header className="flex items-center justify-between gap-3 py-2">
+        <div className="min-w-0">
+          <h1 className="t-large-title">{t("title")}</h1>
+          {!loading && !error && !empty && (
+            <p className="t-accent-serif-sm hidden text-ink-secondary md:block">{t("subtitle", { amount: rupiah(Math.max(budget.monthly - spent, 0)), days: daysLeft })}</p>
+          )}
+        </div>
+        <div className="flex shrink-0 items-center gap-3">
+          <IconButton icon="search" label={t("search")} className="size-11 shrink-0 md:size-14" onClick={() => window.dispatchEvent(new Event("unio:search"))} />
+          <Button variant="secondary" icon="transfer" fullWidth={false} className="hidden whitespace-nowrap md:inline-flex" onClick={() => setTransfer({})}>{t("transfer")}</Button>
+          <Button icon="add" fullWidth={false} className="hidden whitespace-nowrap md:inline-flex" onClick={() => window.dispatchEvent(new Event("unio:capture"))}>{t("addTransaction")}</Button>
+        </div>
       </header>
 
       {error ? (
@@ -113,8 +123,8 @@ export function FinanceScreen() {
           <Button icon="add" fullWidth={false} className="mt-3 px-6" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button>
         </section>
       ) : (
-        <>
-          <section className="flex flex-col gap-4 rounded-(--radius-card) bg-card-dark p-5 text-on-card-dark shadow-(--shadow-card-elevated)">
+        <div className="contents md:grid md:grid-cols-[27.5rem_minmax(0,1fr)] md:items-start md:gap-4">
+          <section className="flex flex-col gap-4 rounded-(--radius-card) bg-card-dark p-5 text-on-card-dark shadow-(--shadow-card-elevated) md:col-start-1 md:row-start-1">
             <div className="flex items-start justify-between gap-2">
               <p className="t-subheadline text-on-card-dark-secondary">{t("monthlyBudget")}</p>
               <span className="t-footnote-em rounded-(--radius-full) bg-on-card-dark px-3 py-1 text-card-dark">{monthName}</span>
@@ -131,11 +141,12 @@ export function FinanceScreen() {
             <Button variant="secondary" onClick={() => setBudgetOpen(true)}>{t("seeDetail")}</Button>
           </section>
 
-          <section className={cx(CARD_P, "gap-3")}>
+          <section className={cx(CARD_P, "gap-3 md:col-start-2 md:row-start-1")}>
             <div className="flex items-center justify-between gap-2 py-2">
               <h2 className="t-headline">{t("pockets")}</h2>
+              <Button variant="secondary" icon="add" fullWidth={false} className="hidden whitespace-nowrap md:inline-flex" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button>
             </div>
-            <div className="grid grid-cols-2 gap-2.5">
+            <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
               {pockets.map((p) => (
                 <button key={p.id} type="button" onClick={() => setPocketId(p.id)} className="flex min-h-24 flex-col gap-3.5 rounded-(--radius-card-inner) bg-surface-inset p-3.5 text-left">
                   <span className="t-subheadline flex items-center gap-1.5 text-ink-secondary"><Icon name={POCKET_ICON[p.kind]} size="small" />{p.name}</span>
@@ -148,20 +159,20 @@ export function FinanceScreen() {
                 </button>
               ))}
             </div>
-            <Button variant="secondary" icon="add" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button>
+            <Button variant="secondary" icon="add" className="md:hidden" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button>
           </section>
 
-          <section className={cx(CARD_P, "gap-3.5")}>
+          <section className={cx(CARD_P, "gap-3.5 md:col-start-2 md:row-start-2")}>
             <div className="flex items-center justify-between gap-2 py-2">
               <h2 className="t-headline">{t("budgetCategory")}</h2>
               <button type="button" onClick={() => setBudgetOpen(true)} className="t-subheadline relative flex items-center text-ink-secondary before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']">{t("manage")}</button>
             </div>
             <div className="flex flex-col gap-3.5">
-              {budget.categories.slice(0, 3).map((c) => {
+              {budget.categories.map((c, ci) => {
                 const s = categorySpent(transactions, c.id, ref);
                 const r = c.limit ? s / c.limit : 0;
                 return (
-                  <div key={c.id} className="flex flex-col gap-2">
+                  <div key={c.id} className={cx("flex-col gap-2", ci >= 3 ? "hidden md:flex" : "flex")}>
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="t-subheadline-em">{c.emoji} {c.name}</span>
                       <span className={cx("t-footnote", r >= 1 ? "text-expense" : r >= 0.8 ? "text-warning" : "text-ink-secondary")}>{compact(s)} / {compact(c.limit)}</span>
@@ -175,7 +186,7 @@ export function FinanceScreen() {
             </div>
           </section>
 
-          <section className={cx(CARD_P, "gap-1")}>
+          <section className={cx(CARD_P, "gap-1 md:col-start-1 md:row-start-2")}>
             <div className="flex items-center justify-between gap-2 py-2">
               <h2 className="t-headline">{t("transactions")}</h2>
             </div>
@@ -197,7 +208,7 @@ export function FinanceScreen() {
               ))
             )}
           </section>
-        </>
+        </div>
       )}
 
       <PocketDetail

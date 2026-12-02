@@ -589,7 +589,9 @@
     "keywordsTitle": "Auto keywords · {name}",
     "keywordsBody": "Text containing these words is filed under {name} when logged via Siri or Capture.",
     "addKeyword": "+ Word",
-    "newKeyword": "New keyword"
+    "newKeyword": "New keyword",
+    "subtitle": "{amount} budget left for {days} more days.",
+    "addTransaction": "Add transaction"
   },
   "recap": {
     "title": "Recap",

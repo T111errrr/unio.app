@@ -589,7 +589,9 @@
     "keywordsTitle": "Kata kunci otomatis · {name}",
     "keywordsBody": "Teks yang mengandung kata ini otomatis masuk kategori {name} saat dicatat lewat Siri atau Capture.",
     "addKeyword": "+ Kata",
-    "newKeyword": "Kata kunci baru"
+    "newKeyword": "Kata kunci baru",
+    "subtitle": "Sisa budget {amount} untuk {days} hari lagi.",
+    "addTransaction": "Catat transaksi"
   },
   "recap": {
     "title": "Recap",
