@@ -119,8 +119,8 @@ export function SettingsScreen() {
   ];
   const subKey = SUB.find((x) => x.view === view)?.key ?? "general";
   const shell = (children: ReactNode) => (
-    <div className="mx-auto w-full max-w-3xl px-4 pb-35 md:grid md:max-w-none md:grid-cols-[17rem_minmax(0,1fr)] md:gap-8 md:px-10 md:pt-9 md:pb-10">
-      <aside className="hidden md:block">
+    <div className="mx-auto w-full max-w-3xl px-4 pb-35 md:max-w-none md:px-10 md:pt-9 md:pb-10 lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-8">
+      <aside className="hidden lg:block">
         <h1 className="t-large-title">{t("title")}</h1>
         <nav aria-label={t("title")} className="mt-6 flex flex-col gap-1">
           {SUB.map((x) => {
@@ -140,9 +140,9 @@ export function SettingsScreen() {
           })}
         </nav>
       </aside>
-      <div className="flex min-w-0 flex-col gap-4 md:max-w-3xl">
-        <div className="md:hidden">{back()}</div>
-        <h2 className="t-title-1 hidden pt-1 md:block">{t(`sub.${subKey}`)}</h2>
+      <div className="flex min-w-0 flex-col gap-4 md:mx-auto md:w-full md:max-w-3xl lg:mx-0">
+        <div className="lg:hidden">{back()}</div>
+        <h2 className="t-title-1 hidden pt-1 lg:block">{t(`sub.${subKey}`)}</h2>
         {children}
         {toast && (
           <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">

@@ -36,7 +36,7 @@ export function NotesScreen() {
   const [addingFolder, setAddingFolder] = useState(false);
   const [folderName, setFolderName] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
-  const wide = useMediaQuery("(min-width: 768px)");
+  const wide = useMediaQuery("(min-width: 1024px)");
   const autoOpened = useRef(false);
 
   useEffect(() => {
@@ -107,7 +107,7 @@ export function NotesScreen() {
         />
       </header>
 
-      <div className="flex flex-col gap-4 md:w-95">
+      <div className="flex flex-col gap-4 lg:w-95">
       {searching && (
         <div className="md:hidden">
         <div className="flex h-12 items-center gap-2 rounded-(--radius-full) border-[1.5px] border-accent bg-surface px-4">

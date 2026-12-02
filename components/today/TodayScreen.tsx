@@ -318,7 +318,7 @@ export function TodayScreen() {
             </Link>
           )}
 
-          <div className="contents md:grid md:grid-cols-[minmax(0,1fr)_25rem] md:items-start md:gap-4">
+          <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-start lg:gap-4">
             <div className="contents md:flex md:min-w-0 md:flex-col md:gap-4">
           <section className={cx(CARD_P, "gap-1")}>
             <CardHeader title={t("tasksToday")} action={<SeeAll href="/tasks" label={t("seeAll")} />} />

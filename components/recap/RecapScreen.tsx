@@ -195,7 +195,7 @@ export function RecapScreen() {
           </section>
 
           {period !== "day" && data.spent > 0 && (
-            <div className="contents md:grid md:grid-cols-[minmax(0,1fr)_25rem] md:items-stretch md:gap-4">
+            <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_25rem] lg:items-stretch lg:gap-4">
               <section className={CARD_L}>
                 <div className="flex flex-col gap-0.5">
                   <p className="t-subheadline text-ink-secondary">{t(period === "week" ? "spendWeek" : "spendMonth")}</p>

@@ -125,8 +125,8 @@ export function FinanceScreen() {
           <Button icon="add" fullWidth={false} className="mt-3 px-6" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button>
         </section>
       ) : (
-        <div className="contents md:grid md:grid-cols-[27.5rem_minmax(0,1fr)] md:items-start md:gap-4">
-          <section className="flex flex-col gap-4 rounded-(--radius-card) bg-card-dark p-5 text-on-card-dark shadow-(--shadow-card-elevated) md:col-start-1 md:row-start-1">
+        <div className="contents lg:grid lg:grid-cols-[27.5rem_minmax(0,1fr)] lg:items-start lg:gap-4">
+          <section className="flex flex-col gap-4 rounded-(--radius-card) bg-card-dark p-5 text-on-card-dark shadow-(--shadow-card-elevated) lg:col-start-1 lg:row-start-1">
             <div className="flex items-start justify-between gap-2">
               <p className="t-subheadline text-on-card-dark-secondary">{t("monthlyBudget")}</p>
               <span className="t-footnote-em rounded-(--radius-full) bg-on-card-dark px-3 py-1 text-card-dark">{monthName}</span>
@@ -143,7 +143,7 @@ export function FinanceScreen() {
             <Button variant="secondary" onClick={() => setBudgetOpen(true)}>{t("seeDetail")}</Button>
           </section>
 
-          <section className={cx(CARD_P, "gap-3 md:col-start-2 md:row-start-1")}>
+          <section className={cx(CARD_P, "gap-3 lg:col-start-2 lg:row-start-1")}>
             <div className="flex items-center justify-between gap-2 py-2">
               <h2 className="t-headline">{t("pockets")}</h2>
               <div className="hidden md:block"><Button variant="secondary" icon="add" fullWidth={false} className="whitespace-nowrap" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button></div>
@@ -164,7 +164,7 @@ export function FinanceScreen() {
             <div className="md:hidden"><Button variant="secondary" icon="add" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button></div>
           </section>
 
-          <section className={cx(CARD_P, "gap-3.5 md:col-start-2 md:row-start-2")}>
+          <section className={cx(CARD_P, "gap-3.5 lg:col-start-2 lg:row-start-2")}>
             <div className="flex items-center justify-between gap-2 py-2">
               <h2 className="t-headline">{t("budgetCategory")}</h2>
               <button type="button" onClick={() => setBudgetOpen(true)} className="t-subheadline relative flex items-center text-ink-secondary before:absolute before:-inset-x-2 before:-inset-y-3 before:content-['']">{t("manage")}</button>
@@ -188,7 +188,7 @@ export function FinanceScreen() {
             </div>
           </section>
 
-          <section className={cx(CARD_P, "gap-1 md:col-start-1 md:row-start-2")}>
+          <section className={cx(CARD_P, "gap-1 lg:col-start-1 lg:row-start-2")}>
             <div className="flex items-center justify-between gap-2 py-2">
               <h2 className="t-headline">{t("transactions")}</h2>
             </div>

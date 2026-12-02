@@ -39,7 +39,7 @@ export function InboxScreen() {
   const [undo, setUndo] = useState<{ item: InboxItem; label: string; revert?: () => void } | null>(null);
   const [now, setNow] = useState<Date | null>(null);
   const [selId, setSelId] = useState<string | null>(null);
-  const wide = useMediaQuery("(min-width: 768px)");
+  const wide = useMediaQuery("(min-width: 1024px)");
 
   useEffect(() => {
     setNow(new Date());
@@ -147,7 +147,7 @@ export function InboxScreen() {
               </button>
             ))}
           </div>
-          <div className="contents md:grid md:grid-cols-[minmax(0,1fr)_26rem] md:items-start md:gap-4">
+          <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-4">
           <div className="contents md:flex md:min-w-0 md:flex-col md:gap-3">
           {shown.map((i) => (
             <button
@@ -156,7 +156,7 @@ export function InboxScreen() {
               onClick={() => setSelId(i.id)}
               aria-current={selected?.id === i.id ? "true" : undefined}
               className={cx(
-                "hidden min-h-18 items-center gap-3 rounded-(--radius-card) border bg-surface px-4 py-3 text-left shadow-(--shadow-card-soft) md:flex",
+                "hidden min-h-18 items-center gap-3 rounded-(--radius-card) border bg-surface px-4 py-3 text-left shadow-(--shadow-card-soft) lg:flex",
                 selected?.id === i.id ? "border-2 border-accent" : "border-border",
               )}
             >
@@ -173,7 +173,7 @@ export function InboxScreen() {
             </button>
           ))}
           {shown.map((i) => (
-            <section key={i.id} className={cx(CARD, "flex flex-col gap-2.5 py-4 md:hidden")}>
+            <section key={i.id} className={cx(CARD, "flex flex-col gap-2.5 py-4 lg:hidden")}>
               <div className="flex items-center gap-2.5">
                 <span className="flex size-9 items-center justify-center rounded-(--radius-m) bg-field">
                   <Icon name={i.kind === "task" ? "nav-tasks" : "nav-finance"} size="small" />
@@ -200,7 +200,7 @@ export function InboxScreen() {
           ))}
           </div>
           {selected && (
-            <aside className="sticky top-8 hidden flex-col gap-4 rounded-(--radius-card) border border-border bg-surface p-6 shadow-(--shadow-card-soft) md:flex">
+            <aside className="sticky top-8 hidden flex-col gap-4 rounded-(--radius-card) border border-border bg-surface p-6 shadow-(--shadow-card-soft) lg:flex">
               <div className="flex items-center justify-between gap-2">
                 <h2 className="t-headline">{t("panelTitle")}</h2>
                 <IconButton icon="delete" label={t("delete")} className="size-11" onClick={() => remove(selected)} />
