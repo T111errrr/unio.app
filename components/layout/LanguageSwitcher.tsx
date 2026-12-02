@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing, type Locale } from "@/i18n/routing";
+import { rememberLocale } from "@/lib/theme";
 
 /** Pilihan bahasa ID / EN. Area tekan minimal 44 px. */
 export function LanguageSwitcher() {
@@ -25,7 +26,10 @@ export function LanguageSwitcher() {
             type="button"
             lang={locale}
             aria-pressed={active}
-            onClick={() => router.replace(pathname, { locale })}
+            onClick={() => {
+              rememberLocale(locale);
+              router.replace(pathname, { locale });
+            }}
             className={`min-h-(--size-touch-target) min-w-(--size-touch-target) rounded-(--radius-full) px-4 text-sm font-semibold transition-colors duration-(--duration-fade) ${
               active ? "bg-surface text-ink shadow-(--shadow-small)" : "text-ink-secondary"
             }`}

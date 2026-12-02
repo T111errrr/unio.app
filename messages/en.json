@@ -344,7 +344,9 @@
       "subtasks": "Subtasks",
       "addSubtask": "Add subtask",
       "addTag": "+ Tag",
-      "more": "More"
+      "more": "More",
+      "duplicate": "Duplicate",
+      "copySuffix": "copy"
     },
     "delete": {
       "title": "Delete this task?",
@@ -526,6 +528,7 @@
     "notSynced": "Not synced",
     "delete": "Delete",
     "edit": "Edit",
+    "more": "More options",
     "editTx": "Edit transaction",
     "noteLabel": "Transaction name",
     "amount": "Amount",

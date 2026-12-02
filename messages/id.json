@@ -344,7 +344,9 @@
       "subtasks": "Subtugas",
       "addSubtask": "Tambah subtugas",
       "addTag": "+ Tag",
-      "more": "Lainnya"
+      "more": "Lainnya",
+      "duplicate": "Duplikat",
+      "copySuffix": "salinan"
     },
     "delete": {
       "title": "Hapus tugas ini?",
@@ -526,6 +528,7 @@
     "notSynced": "Belum tersinkron",
     "delete": "Hapus",
     "edit": "Edit",
+    "more": "Opsi lainnya",
     "editTx": "Edit transaksi",
     "noteLabel": "Nama transaksi",
     "amount": "Nominal",

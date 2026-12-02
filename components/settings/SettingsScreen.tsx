@@ -17,7 +17,7 @@ import { notesStore, useNotes } from "@/lib/notes/store";
 import { settingsStore, useSettings, type NotifKey, type ShortcutKey } from "@/lib/settings/store";
 import { tasksStore, useTasks } from "@/lib/tasks/store";
 import { useReduceMotion, useTheme } from "@/lib/use-appearance";
-import type { Theme } from "@/lib/theme";
+import { rememberLocale, type Theme } from "@/lib/theme";
 
 const CARD = "rounded-(--radius-card) border border-border bg-surface px-3 py-1 shadow-(--shadow-card-soft)";
 type View = "main" | "appearance" | "notifications" | "shortcuts" | "deleted" | "deleteAccount";
@@ -136,7 +136,10 @@ export function SettingsScreen() {
         <p className="t-footnote px-4 text-ink-secondary">{t("themeNote")}</p>
         <Group title={t("language")}>
           {(["id", "en"] as const).map((l, i) => (
-            <ListRow key={l} title={l === "id" ? "Bahasa Indonesia" : "English"} trailing={locale === l ? "check" : "none"} checked={locale === l} showDivider={i === 0} onClick={() => router.replace(pathname, { locale: l })} />
+            <ListRow key={l} title={l === "id" ? "Bahasa Indonesia" : "English"} trailing={locale === l ? "check" : "none"} checked={locale === l} showDivider={i === 0} onClick={() => {
+              rememberLocale(l);
+              router.replace(pathname, { locale: l });
+            }} />
           ))}
         </Group>
         <Group>
