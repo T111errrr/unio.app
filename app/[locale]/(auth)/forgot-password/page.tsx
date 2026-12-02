@@ -11,7 +11,7 @@ export default async function Page({ params }: Props) {
   setRequestLocale(locale);
   const t = await getTranslations("auth");
   return (
-    <AuthShell speech={t("speechBack")}>
+    <AuthShell variant="login" speech={t("speechBack")}>
       <AuthBrand />
       <div className="flex flex-col gap-1">
         <h1 className="t-large-title">{t("forgotTitle")}</h1>
