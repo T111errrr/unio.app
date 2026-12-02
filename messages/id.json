@@ -435,7 +435,9 @@
       "list": "Daftar",
       "checklist": "Checklist",
       "link": "Tautan"
-    }
+    },
+    "subtitle": "{count} catatan · {pinned} disematkan",
+    "autosaved": "Tersimpan otomatis"
   },
   "inbox": {
     "title": "Inbox",

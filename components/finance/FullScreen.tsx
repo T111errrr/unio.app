@@ -54,7 +54,7 @@ export function FullScreen({ open, onClose, title, right, desktop = "page", chil
             {drawer && (
               <>
                 <kbd className="t-caption-1 hidden rounded-(--radius-s) bg-field px-1.5 py-0.5 font-sans text-ink-secondary md:inline">Esc</kbd>
-                <IconButton icon="close" label={tc("close")} onClick={onClose} className="hidden size-11 md:inline-flex" />
+                <div className="hidden md:block"><IconButton icon="close" label={tc("close")} onClick={onClose} className="size-11" /></div>
               </>
             )}
           </div>

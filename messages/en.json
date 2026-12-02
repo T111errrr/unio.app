@@ -435,7 +435,9 @@
       "list": "List",
       "checklist": "Checklist",
       "link": "Link"
-    }
+    },
+    "subtitle": "{count} notes · {pinned} pinned",
+    "autosaved": "Saved automatically"
   },
   "inbox": {
     "title": "Inbox",

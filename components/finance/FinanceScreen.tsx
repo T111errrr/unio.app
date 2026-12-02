@@ -97,8 +97,10 @@ export function FinanceScreen() {
         </div>
         <div className="flex shrink-0 items-center gap-3">
           <IconButton icon="search" label={t("search")} className="size-11 shrink-0 md:size-14" onClick={() => window.dispatchEvent(new Event("unio:search"))} />
-          <Button variant="secondary" icon="transfer" fullWidth={false} className="hidden whitespace-nowrap md:inline-flex" onClick={() => setTransfer({})}>{t("transfer")}</Button>
-          <Button icon="add" fullWidth={false} className="hidden whitespace-nowrap md:inline-flex" onClick={() => window.dispatchEvent(new Event("unio:capture"))}>{t("addTransaction")}</Button>
+          <div className="hidden items-center gap-3 md:flex">
+            <Button variant="secondary" icon="transfer" fullWidth={false} className="whitespace-nowrap" onClick={() => setTransfer({})}>{t("transfer")}</Button>
+            <Button icon="add" fullWidth={false} className="whitespace-nowrap" onClick={() => window.dispatchEvent(new Event("unio:capture"))}>{t("addTransaction")}</Button>
+          </div>
         </div>
       </header>
 
@@ -144,7 +146,7 @@ export function FinanceScreen() {
           <section className={cx(CARD_P, "gap-3 md:col-start-2 md:row-start-1")}>
             <div className="flex items-center justify-between gap-2 py-2">
               <h2 className="t-headline">{t("pockets")}</h2>
-              <Button variant="secondary" icon="add" fullWidth={false} className="hidden whitespace-nowrap md:inline-flex" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button>
+              <div className="hidden md:block"><Button variant="secondary" icon="add" fullWidth={false} className="whitespace-nowrap" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button></div>
             </div>
             <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
               {pockets.map((p) => (
@@ -159,7 +161,7 @@ export function FinanceScreen() {
                 </button>
               ))}
             </div>
-            <Button variant="secondary" icon="add" className="md:hidden" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button>
+            <div className="md:hidden"><Button variant="secondary" icon="add" onClick={() => setAddOpen(true)}>{t("addPocket")}</Button></div>
           </section>
 
           <section className={cx(CARD_P, "gap-3.5 md:col-start-2 md:row-start-2")}>

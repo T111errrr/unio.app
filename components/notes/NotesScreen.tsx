@@ -10,11 +10,12 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
 import { cx } from "@/lib/cx";
+import { useMediaQuery } from "@/lib/use-media-query";
 import { notesStore, useNotes, type Note } from "@/lib/notes/store";
 import { NoteCard } from "./NoteCard";
 import { NoteEditor } from "./NoteEditor";
 
-const CARD_P = "flex flex-col gap-2.5 rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft)";
+const CARD_P = "flex flex-col gap-2.5 rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft) md:border-0 md:bg-transparent md:p-0 md:shadow-none";
 const CARD = "rounded-(--radius-card) border border-border bg-surface px-4 py-3 shadow-(--shadow-card-soft)";
 type Scenario = "default" | "empty" | "error" | "offline";
 type Sort = "recent" | "title";
@@ -35,6 +36,8 @@ export function NotesScreen() {
   const [addingFolder, setAddingFolder] = useState(false);
   const [folderName, setFolderName] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
+  const wide = useMediaQuery("(min-width: 768px)");
+  const autoOpened = useRef(false);
 
   useEffect(() => {
     notesStore.load(scenario);
@@ -59,6 +62,15 @@ export function NotesScreen() {
     .sort((a, b) => (sort === "title" ? a.title.localeCompare(b.title, locale) : b.at.localeCompare(a.at)));
   const openNote = notes.find((n) => n.id === openId && !n.deletedAt) ?? null;
 
+  // Desktop (Figma 155:6015): catatan pertama langsung terbuka di panel kanan.
+  const firstId = (pinned[0] ?? rest[0])?.id;
+  useEffect(() => {
+    if (wide && status === "ready" && !autoOpened.current && firstId) {
+      autoOpened.current = true;
+      setOpenId(firstId);
+    }
+  }, [wide, status, firstId]);
+
   function remove(id: string) {
     notesStore.remove(id);
     setUndoId(id);
@@ -68,20 +80,26 @@ export function NotesScreen() {
     setOpenId(id);
   }
   function card(n: Note) {
-    return <NoteCard key={n.id} note={n} date={dateFmt.format(new Date(n.at))} pinLabel={t("pinned")} onOpen={() => setOpenId(n.id)} />;
+    return <NoteCard key={n.id} note={n} date={dateFmt.format(new Date(n.at))} pinLabel={t("pinned")} selected={wide && n.id === openId} onOpen={() => setOpenId(n.id)} />;
   }
 
   const loading = status === "loading";
   const error = status === "error";
 
   return (
-    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:pt-8 md:pb-10">
-      <header className="flex items-center justify-between gap-2 py-2">
-        <h1 className="t-large-title">{t("title")}</h1>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 pb-35 md:max-w-none md:px-10 md:pt-9 md:pb-10">
+      <header className="flex items-center justify-between gap-3 py-2">
+        <div className="min-w-0">
+          <h1 className="t-large-title">{t("title")}</h1>
+          {status === "ready" && live.length > 0 && (
+            <p className="t-accent-serif-sm hidden text-ink-secondary md:block">{t("subtitle", { count: live.length, pinned: live.filter((n) => n.pinned).length })}</p>
+          )}
+        </div>
+        <div className="hidden shrink-0 md:block"><Button icon="add" fullWidth={false} className="whitespace-nowrap" onClick={newNote}>{t("write")}</Button></div>
         <IconButton
           icon={searching ? "close" : "search"}
           label={searching ? t("closeSearch") : t("search")}
-          className="size-11 shrink-0"
+          className="size-11 shrink-0 md:hidden"
           onClick={() => {
             setSearching((v) => !v);
             setQuery("");
@@ -89,7 +107,9 @@ export function NotesScreen() {
         />
       </header>
 
-      {searching ? (
+      <div className="flex flex-col gap-4 md:w-95">
+      {searching && (
+        <div className="md:hidden">
         <div className="flex h-12 items-center gap-2 rounded-(--radius-full) border-[1.5px] border-accent bg-surface px-4">
           <Icon name="search" size="small" />
           <input
@@ -106,8 +126,20 @@ export function NotesScreen() {
             </button>
           )}
         </div>
-      ) : (
-        <div className="-mx-4 flex gap-2 overflow-x-auto overflow-y-hidden px-4 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="group" aria-label={t("folder")}>
+        </div>
+      )}
+        <div className="hidden h-12 items-center gap-2 rounded-(--radius-full) bg-field px-4 md:flex">
+          <Icon name="search" size="small" />
+          <input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t("searchPlaceholder")}
+            aria-label={t("search")}
+            className="t-body min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-tertiary"
+          />
+        </div>
+        <div className={searching ? "hidden md:block" : "block"}>
+        <div className="-mx-4 flex gap-2 overflow-x-auto overflow-y-hidden px-4 py-1 [scrollbar-width:none] md:mx-0 md:flex-wrap md:px-0 [&::-webkit-scrollbar]:hidden" role="group" aria-label={t("folder")}>
           {["all", ...folders].map((f) => (
             <button
               key={f}
@@ -147,7 +179,7 @@ export function NotesScreen() {
             </button>
           )}
         </div>
-      )}
+        </div>
 
       {error ? (
         <section role="alert" className={cx(CARD, "flex flex-col items-center gap-2 pb-4 text-center")}>
@@ -165,7 +197,7 @@ export function NotesScreen() {
           <Skeleton className="h-56 rounded-(--radius-card)" />
           <Skeleton className="h-80 rounded-(--radius-card)" />
         </div>
-      ) : searching && q ? (
+      ) : (searching || wide) && q ? (
         <>
           <section className={CARD_P}>
             <h2 className="t-headline py-2">{t("results", { count: results.length, query: query.trim() })}</h2>
@@ -207,13 +239,15 @@ export function NotesScreen() {
           type="button"
           onClick={newNote}
           aria-label={t("write")}
-          className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+7.5rem)] z-20 flex size-14 items-center justify-center rounded-(--radius-full) bg-accent text-on-accent shadow-(--shadow-button-bevel) md:bottom-8"
+          className="fixed right-4 bottom-[calc(env(safe-area-inset-bottom)+7.5rem)] z-20 flex size-14 md:hidden items-center justify-center rounded-(--radius-full) bg-accent text-on-accent shadow-(--shadow-button-bevel) md:bottom-8"
         >
           <Icon name="add" size="medium" />
         </button>
       )}
 
-      <NoteEditor note={openNote} folders={folders} onClose={() => setOpenId(null)} onDelete={remove} />
+      </div>
+
+      <NoteEditor panel={wide} note={openNote} folders={folders} onClose={() => setOpenId(null)} onDelete={remove} />
 
       {(undoId || (unsynced && !error && !loading)) && (
         <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">

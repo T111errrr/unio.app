@@ -6,16 +6,19 @@ import { Badge } from "@/components/ui/Badge";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import { notesStore, type Note } from "@/lib/notes/store";
+import { cx } from "@/lib/cx";
 
 type Props = {
   note: Note | null;
   folders: string[];
   onClose: () => void;
   onDelete: (id: string) => void;
+  /** Desktop: tampil sebagai panel di kanan daftar (tidak mengunci halaman) dan tersimpan otomatis. */
+  panel?: boolean;
 };
 
 /** Editor catatan layar penuh (Figma 50:2853). Judul + isi + toolbar melayang. */
-export function NoteEditor({ note, folders, onClose, onDelete }: Props) {
+export function NoteEditor({ note, folders, onClose, onDelete, panel = false }: Props) {
   const t = useTranslations("notes");
   const tc = useTranslations("common");
   const locale = useLocale();
@@ -26,17 +29,46 @@ export function NoteEditor({ note, folders, onClose, onDelete }: Props) {
   const [tag, setTag] = useState("Pribadi");
   const [menu, setMenu] = useState(false);
 
+  // Draf terbaru, dipakai untuk menyimpan catatan sebelumnya saat pindah catatan di panel desktop.
+  const draft = useRef<{ id: string; title: string; body: string; tag: string } | null>(null);
+  const noteId = note?.id ?? null;
+
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
+    const prev = draft.current;
+    if (prev && prev.id !== noteId) {
+      if (!prev.title.trim() && !prev.body.trim()) notesStore.discard(prev.id);
+      else notesStore.update(prev.id, { title: prev.title.trim() || t("untitled"), body: prev.body, tag: prev.tag });
+    }
     if (note) {
       setTitle(note.title);
       setBody(note.body);
       setTag(note.tag);
       setMenu(false);
-      if (!d.open) d.showModal();
+      if (d.open && d.matches(":modal") === panel) {
+        // sudah terbuka dengan cara yang benar
+      } else {
+        if (d.open) d.close();
+        if (panel) d.show();
+        else d.showModal();
+      }
     } else if (d.open) d.close();
-  }, [note]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [noteId, panel]);
+
+  useEffect(() => {
+    draft.current = note ? { id: note.id, title, body, tag } : null;
+  });
+
+  // Panel desktop: simpan otomatis 0,5 detik setelah berhenti mengetik.
+  useEffect(() => {
+    if (!panel || !note) return;
+    if (title === note.title && body === note.body && tag === note.tag) return;
+    const id = setTimeout(() => notesStore.update(note.id, { title: title.trim() || t("untitled"), body, tag }), 500);
+    return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [panel, title, body, tag]);
 
   function save() {
     if (!note) return;
@@ -72,13 +104,26 @@ export function NoteEditor({ note, folders, onClose, onDelete }: Props) {
         e.preventDefault();
         save();
       }}
+      onKeyDown={(e) => {
+        if (panel && e.key === "Escape") {
+          e.preventDefault();
+          save();
+        }
+      }}
       aria-label={t("editor")}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink md:inset-0 md:m-auto md:h-[85dvh] md:max-w-2xl md:rounded-(--radius-card)"
+      className={cx(
+        "fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink",
+        // Desktop: panel kanan sejajar daftar (Figma 155:6015)
+        "md:top-31 md:right-10 md:bottom-8 md:left-auto md:z-30 md:h-auto md:w-[calc(100vw-548px)] md:rounded-(--radius-card) md:bg-surface md:shadow-(--shadow-card-soft) xl:w-[calc(100vw-725px)]",
+      )}
     >
       <div className="flex h-full flex-col pt-[env(safe-area-inset-top)]">
         <header className="grid h-15 shrink-0 grid-cols-[44px_1fr_44px] items-center gap-2 px-4 py-2">
-          <IconButton icon="chevron-left" label={tc("back")} onClick={save} className="size-11" />
-          <h2 className="t-headline truncate text-center">{tag}</h2>
+          <IconButton icon="chevron-left" label={tc("back")} onClick={save} className="size-11 md:hidden" />
+          <h2 className="t-headline truncate text-center md:col-span-2 md:text-left">
+            {tag}
+            <span className="t-footnote ml-3 hidden font-normal text-ink-tertiary md:inline">{t("autosaved")}</span>
+          </h2>
           <div className="relative">
             <IconButton icon="more" label={t("more")} onClick={() => setMenu((v) => !v)} className="size-11" />
             {menu && (
@@ -146,7 +191,7 @@ export function NoteEditor({ note, folders, onClose, onDelete }: Props) {
           />
         </div>
 
-        <div className="pointer-events-none fixed inset-x-0 bottom-[max(2.625rem,env(safe-area-inset-bottom))] flex justify-center md:absolute md:px-4">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[max(2.625rem,env(safe-area-inset-bottom))] flex justify-center md:absolute md:px-4 md:pb-1">
           <div className="pointer-events-auto flex w-full items-center gap-1 rounded-(--radius-card) border border-border bg-surface p-1.5 shadow-(--shadow-surface-floating)">
             {tools.map((x) => (
               <button
