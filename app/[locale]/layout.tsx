@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
-import { THEME_INIT_SCRIPT } from "@/lib/theme";
+import { LOCALE_INIT_SCRIPT, THEME_INIT_SCRIPT } from "@/lib/theme";
+import "@fontsource/instrument-serif/latin-400-italic.css";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -44,7 +45,7 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} data-theme="system" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + LOCALE_INIT_SCRIPT }} />
       </head>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
