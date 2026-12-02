@@ -41,18 +41,19 @@ export function Sheet({ open, onClose, title, action, children }: Props) {
       className={cx(
         "motion-sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[85dvh] w-full max-w-none overflow-y-auto bg-surface p-0 text-ink",
         "rounded-t-(--radius-card) rounded-b-none shadow-(--shadow-large)",
-        "md:inset-0 md:m-auto md:h-fit md:max-w-md md:rounded-(--radius-card)",
+        "md:inset-0 md:m-auto md:h-fit md:max-w-140 md:rounded-(--radius-card)",
       )}
     >
-      <div className="flex flex-col gap-4 px-4 pt-2 pb-[max(2.125rem,env(safe-area-inset-bottom))]">
+      <div className="flex flex-col gap-4 px-4 pt-2 pb-[max(2.125rem,env(safe-area-inset-bottom))] md:gap-5 md:px-7 md:py-7">
         <div aria-hidden="true" className="mx-auto h-[5px] w-9 rounded-(--radius-full) bg-ink-tertiary md:hidden" />
         {/* Figma: tombol tutup di kiri (36 px, area tekan 44), judul di tengah, slot kanan 44 px. */}
-        <header className="grid grid-cols-[44px_1fr_44px] items-center">
-          <IconButton icon="close" label={t("close")} onClick={onClose} className="size-9 justify-self-start" />
-          <h2 id={titleId} className="t-headline text-center">
+        <header className="grid grid-cols-[44px_1fr_44px] items-center md:flex md:gap-2">
+          <IconButton icon="close" label={t("close")} onClick={onClose} className="size-9 justify-self-start md:order-last md:size-11" />
+          <h2 id={titleId} className="t-headline text-center md:flex-1 md:text-left">
             {title}
           </h2>
-          <span className="flex justify-end">{action}</span>
+          <span className="flex justify-end md:order-2">{action}</span>
+          <kbd className="t-caption-1 hidden rounded-(--radius-s) bg-field px-1.5 py-0.5 font-sans text-ink-secondary md:order-3 md:inline">Esc</kbd>
         </header>
         {children}
       </div>

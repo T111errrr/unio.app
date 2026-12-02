@@ -91,11 +91,11 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
       ref={ref}
       onClose={onClose}
       aria-label={t("title")}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink md:m-auto md:h-[80dvh] md:max-w-xl md:rounded-(--radius-card)"
+      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink md:inset-x-0 md:top-24 md:bottom-auto md:m-auto md:h-auto md:max-w-170 md:overflow-hidden md:rounded-(--radius-card) md:bg-surface"
     >
-      <div className="flex h-full flex-col gap-3 overflow-y-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 flex-1 items-center gap-2 rounded-(--radius-full) border-[1.5px] border-accent bg-field px-4">
+      <div className="flex h-full flex-col gap-3 overflow-y-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10 md:h-auto md:max-h-[34rem] md:gap-0 md:p-0">
+        <div className="flex items-center gap-3 md:border-b md:border-divider md:px-6">
+          <div className="flex h-12 flex-1 items-center gap-2 rounded-(--radius-full) border-[1.5px] border-accent bg-field px-4 md:h-16 md:rounded-none md:border-0 md:bg-transparent md:px-0">
             <Icon name="search" size="small" />
             <input
               ref={inputRef}
@@ -112,8 +112,10 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
               </button>
             )}
           </div>
-          <button type="button" onClick={onClose} className="t-body min-h-11 px-1">{t("cancel")}</button>
+          <button type="button" onClick={onClose} className="t-body min-h-11 px-1 md:hidden">{t("cancel")}</button>
+          <kbd className="t-caption-1 hidden rounded-(--radius-s) bg-field px-1.5 py-0.5 font-sans text-ink-secondary md:inline">Esc</kbd>
         </div>
+        <div className="flex flex-col gap-3 md:px-6 md:pt-3 md:pb-4">
 
         {!term ? (
           <>
@@ -217,6 +219,12 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
             )}
           </>
         )}
+        </div>
+        <div className="hidden items-center gap-5 border-t border-divider bg-field px-6 py-3 md:flex">
+          <span className="t-caption-1 flex items-center gap-2 text-ink-secondary"><kbd className="rounded-(--radius-s) bg-surface px-1.5 py-0.5 font-sans">↑↓</kbd>{t("hintPick")}</span>
+          <span className="t-caption-1 flex items-center gap-2 text-ink-secondary"><kbd className="rounded-(--radius-s) bg-surface px-1.5 py-0.5 font-sans">↵</kbd>{t("hintOpen")}</span>
+          <span className="t-caption-1 flex items-center gap-2 text-ink-secondary"><kbd className="rounded-(--radius-s) bg-surface px-1.5 py-0.5 font-sans">Esc</kbd>{t("hintClose")}</span>
+        </div>
       </div>
     </dialog>
   );

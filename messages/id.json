@@ -502,7 +502,10 @@
     "noDate": "Tanpa tanggal",
     "notFound": "Tidak ditemukan",
     "notFoundBody": "Tidak ada tugas, transaksi, atau catatan yang cocok dengan \"{query}\".",
-    "createTask": "Buat tugas \"{query}\""
+    "createTask": "Buat tugas \"{query}\"",
+    "hintPick": "pilih",
+    "hintOpen": "buka",
+    "hintClose": "tutup"
   },
   "finance": {
     "title": "Keuangan",

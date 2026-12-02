@@ -502,7 +502,10 @@
     "noDate": "No date",
     "notFound": "Not found",
     "notFoundBody": "No tasks, transactions, or notes match \"{query}\".",
-    "createTask": "Create task \"{query}\""
+    "createTask": "Create task \"{query}\"",
+    "hintPick": "select",
+    "hintOpen": "open",
+    "hintClose": "close"
   },
   "finance": {
     "title": "Finance",

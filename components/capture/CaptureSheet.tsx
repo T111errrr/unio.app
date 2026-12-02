@@ -75,7 +75,7 @@ export function CaptureSheet({ open, onClose, initialTab = "expense" }: Props) {
         className={cx(
           "motion-sheet fixed inset-x-0 top-auto bottom-0 m-0 max-h-[92dvh] w-full max-w-none overflow-y-auto bg-surface p-0 text-ink",
           "rounded-t-(--radius-card) rounded-b-none shadow-(--shadow-large)",
-          "md:inset-0 md:m-auto md:h-fit md:max-w-md md:rounded-(--radius-card)",
+          "md:inset-0 md:m-auto md:h-fit md:max-w-140 md:rounded-(--radius-card)",
         )}
       >
         {open && <CaptureForm key={String(open)} initialTab={initialTab} onClose={onClose} onSaved={saved} />}
@@ -158,15 +158,15 @@ function CaptureForm({ initialTab, onClose, onSaved }: { initialTab: Tab; onClos
   const cats = income ? INCOME : EXPENSE;
 
   return (
-    <div className="flex flex-col gap-4 px-4 pt-2 pb-[max(2.125rem,env(safe-area-inset-bottom))]">
+    <div className="flex flex-col gap-4 px-4 pt-2 pb-[max(2.125rem,env(safe-area-inset-bottom))] md:gap-5 md:px-7 md:py-7">
       <div aria-hidden="true" className="mx-auto h-[5px] w-9 rounded-(--radius-full) bg-ink-tertiary md:hidden" />
-      <header className="grid grid-cols-[44px_1fr_44px] items-center">
-        <IconButton icon="close" label={tc("close")} onClick={onClose} className="size-9 justify-self-start" />
-        <h2 className="t-headline text-center">{t("title")}</h2>
-        <span aria-hidden="true" />
+      <header className="grid grid-cols-[44px_1fr_44px] items-center md:flex md:gap-2">
+        <IconButton icon="close" label={tc("close")} onClick={onClose} className="size-9 justify-self-start md:order-last md:size-11" />
+        <h2 className="t-headline text-center md:flex-1 md:text-left">{t("title")}</h2>
+        <kbd className="t-caption-1 hidden rounded-(--radius-s) bg-field px-1.5 py-0.5 font-sans text-ink-secondary md:inline">Esc</kbd>
       </header>
 
-      <div role="tablist" aria-label={t("title")} className="flex justify-center gap-1.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      <div role="tablist" aria-label={t("title")} className="flex justify-center gap-1.5 overflow-x-auto overflow-y-hidden md:justify-start [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {TABS.map((id) => (
           <Chip key={id} style={tab === id ? "selected" : "light"} onClick={() => switchTab(id)}>
             {t(id)}
