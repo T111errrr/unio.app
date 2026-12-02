@@ -23,7 +23,6 @@ export function SplitScreen({ topBar, mobileVisual, desktopVisual, title, body, 
         aria-hidden="true"
         className="relative m-3 hidden w-[45%] max-w-2xl shrink-0 items-center justify-center overflow-hidden rounded-(--radius-card) bg-surface-inset lg:flex"
       >
-        <div className="absolute size-175 rounded-(--radius-full) bg-surface opacity-60" />
         <div className="relative h-140 w-120">{desktopVisual}</div>
       </aside>
       <div className="flex flex-1 flex-col lg:items-center lg:justify-center">
