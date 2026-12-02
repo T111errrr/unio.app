@@ -15,11 +15,13 @@ type Props = {
    * `page` = menutupi area utama di sebelah sidebar (Figma "Detail kantong" 154:4835, "Atur budget" 154:5170).
    */
   desktop?: "drawer" | "page";
+  /** Mode halaman, ≥ 1024 px: header sendiri (kicker, judul besar, tombol aksi) menggantikan header mobile; isi memakai lebar penuh. */
+  desktopHeader?: ReactNode;
   children: ReactNode;
 };
 
 /** Layar penuh di mobile (judul di tengah, slot kiri/kanan 44 px); drawer kanan atau halaman di desktop. */
-export function FullScreen({ open, onClose, title, right, desktop = "page", children }: Props) {
+export function FullScreen({ open, onClose, title, right, desktop = "page", desktopHeader, children }: Props) {
   const tc = useTranslations("common");
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -29,6 +31,7 @@ export function FullScreen({ open, onClose, title, right, desktop = "page", chil
     if (!open && d.open) d.close();
   }, [open]);
   const drawer = desktop === "drawer";
+  const ownHeader = !!desktopHeader && !drawer;
   return (
     <dialog
       ref={ref}
@@ -46,7 +49,8 @@ export function FullScreen({ open, onClose, title, right, desktop = "page", chil
       )}
     >
       <div className="flex h-full flex-col">
-        <header className={cx("grid grid-cols-[44px_1fr_44px] items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2", drawer && "md:flex md:px-7 md:pt-7")}>
+        {desktopHeader && !drawer && <div className="hidden px-10 pt-9 pb-4 lg:block">{desktopHeader}</div>}
+        <header className={cx("grid grid-cols-[44px_1fr_44px] items-center gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-2", drawer && "md:flex md:px-7 md:pt-7", ownHeader && "lg:hidden")}>
           <IconButton icon="chevron-left" label={tc("back")} onClick={onClose} className={cx("size-11", drawer && "md:hidden")} />
           <h2 className={cx("t-headline truncate text-center", drawer && "md:flex-1 md:text-left")}>{title}</h2>
           <div className="flex items-center justify-center gap-2">
@@ -62,7 +66,7 @@ export function FullScreen({ open, onClose, title, right, desktop = "page", chil
         <div
           className={cx(
             "flex flex-1 flex-col gap-4 overflow-y-auto px-4 pt-2 pb-[max(2rem,env(safe-area-inset-bottom))]",
-            drawer ? "md:px-7" : "md:mx-auto md:w-full md:max-w-3xl md:px-10 md:pt-4",
+            drawer ? "md:px-7" : cx("md:mx-auto md:w-full md:max-w-3xl md:px-10 md:pt-4", ownHeader && "lg:max-w-none lg:px-0 lg:pt-0"),
           )}
         >
           {children}

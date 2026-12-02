@@ -612,7 +612,13 @@
     "addKeyword": "+ Kata",
     "newKeyword": "Kata kunci baru",
     "subtitle": "Sisa budget {amount} untuk {days} hari lagi.",
-    "addTransaction": "Catat transaksi"
+    "addTransaction": "Catat transaksi",
+    "newCategory": "Kategori baru",
+    "budgetSubtitle": "Batas bulanan dan kata kunci untuk kategori otomatis.",
+    "budgetNotify": "Notifikasi dikirim saat kategori mencapai 80% dan 100% budget.",
+    "spendWeek": "Pengeluaran minggu ini",
+    "addKeywordShort": "+ Kata",
+    "setBudget": "Atur budget"
   },
   "recap": {
     "title": "Recap",

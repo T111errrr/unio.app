@@ -5,6 +5,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
+import { IconButton } from "@/components/ui/IconButton";
+import { cx } from "@/lib/cx";
 import { compact, nextDue, pocketMonth, pocketTxs, rupiah } from "@/lib/finance/calc";
 import type { Pocket, Transaction } from "@/lib/finance/store";
 import { FullScreen } from "./FullScreen";
@@ -24,6 +26,7 @@ type Props = {
 
 export function PocketDetail({ pocket, txs, now, categoryLabel, onClose, onOpenTx, onTransfer }: Props) {
   const t = useTranslations("finance");
+  const tc = useTranslations("common");
   const locale = useLocale();
   const [last, setLast] = useState<Pocket | null>(null);
   useEffect(() => {
@@ -39,8 +42,31 @@ export function PocketDetail({ pocket, txs, now, categoryLabel, onClose, onOpenT
   }
 
   return (
-    <FullScreen open={!!pocket} onClose={onClose} title={p?.name ?? ""}>
-      {p && p.kind === "paylater" ? <Paylater /> : p ? <Regular /> : null}
+    <FullScreen
+      open={!!pocket}
+      onClose={onClose}
+      title={p?.name ?? ""}
+      desktopHeader={
+        p && (
+          <div className="flex items-start gap-4">
+            <IconButton icon="chevron-left" label={tc("back")} onClick={onClose} className="size-14 shrink-0" />
+            <div className="min-w-0 flex-1">
+              <p className="t-footnote tracking-wide text-ink-secondary uppercase">{t("pockets")} · {t(`kind.${p.kind}`)}</p>
+              <h1 className="t-large-title">{p.name}</h1>
+            </div>
+            {p.kind !== "paylater" && (
+              <>
+                <Button variant="secondary" icon="transfer" fullWidth={false} className="whitespace-nowrap" onClick={() => onTransfer(p.name)}>{t("transfer")}</Button>
+                <Button icon="add" fullWidth={false} className="whitespace-nowrap" onClick={() => window.dispatchEvent(new Event("unio:capture"))}>{t("record")}</Button>
+              </>
+            )}
+          </div>
+        )
+      }
+    >
+      <div className="contents lg:grid lg:grid-cols-2 lg:items-start lg:gap-4 lg:px-10">
+        {p && p.kind === "paylater" ? <Paylater /> : p ? <Regular /> : null}
+      </div>
     </FullScreen>
   );
 
@@ -48,6 +74,20 @@ export function PocketDetail({ pocket, txs, now, categoryLabel, onClose, onOpenT
     if (!p) return null;
     const m = pocketMonth(txs, p.name, now);
     const list = pocketTxs(txs, p);
+    // Pengeluaran per hari minggu ini (Senin–Minggu) untuk kartu grafik desktop.
+    const monday = new Date(now);
+    monday.setHours(0, 0, 0, 0);
+    monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+    const wk = new Intl.DateTimeFormat(locale, { weekday: "short" });
+    const week = Array.from({ length: 7 }, (_, i) => {
+      const day = new Date(monday);
+      day.setDate(monday.getDate() + i);
+      const value = txs
+        .filter((x) => x.kind === "expense" && x.pocket === p.name && new Date(new Date(x.at).setHours(0, 0, 0, 0)).getTime() === day.getTime())
+        .reduce((n, x) => n + x.amount, 0);
+      return { label: wk.format(day), value };
+    });
+    const weekMax = Math.max(1, ...week.map((d) => d.value));
     return (
       <>
         <section className={`${CARD} flex flex-col gap-3`}>
@@ -64,12 +104,26 @@ export function PocketDetail({ pocket, txs, now, categoryLabel, onClose, onOpenT
               </div>
             ))}
           </dl>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 gap-3 lg:hidden">
             <Button variant="secondary" icon="transfer" onClick={() => onTransfer(p.name)}>{t("transfer")}</Button>
             <Button icon="add" onClick={() => window.dispatchEvent(new Event("unio:capture"))}>{t("record")}</Button>
           </div>
         </section>
-        <section className={CARD}>
+        <section className={cx(CARD, "hidden flex-col gap-3 lg:flex")}>
+          <div>
+            <p className="t-subheadline text-ink-secondary">{t("spendWeek")}</p>
+            <p className="t-title-2">{rupiah(week.reduce((n, d) => n + d.value, 0))}</p>
+          </div>
+          <div className="flex h-44 items-end justify-between" role="img" aria-label={t("spendWeek")}>
+            {week.map((d, i) => (
+              <div key={i} className="flex h-full flex-col items-center justify-end gap-1.5">
+                <div className={cx("w-9 rounded-(--radius-m)", d.value === weekMax && d.value > 0 ? "bg-accent" : "bg-field")} style={{ height: `${Math.max(Math.round((d.value / weekMax) * 100), 3)}%` }} />
+                <span className="t-caption-1 text-ink-secondary">{d.label}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className={cx(CARD, "lg:col-span-2")}>
           <div className="flex min-h-11 items-center justify-between">
             <h3 className="t-headline">{t("history")}</h3>
             <span className="t-subheadline text-ink-secondary">{new Intl.DateTimeFormat(locale, { month: "long" }).format(now)}</span>

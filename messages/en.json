@@ -612,7 +612,13 @@
     "addKeyword": "+ Word",
     "newKeyword": "New keyword",
     "subtitle": "{amount} budget left for {days} more days.",
-    "addTransaction": "Add transaction"
+    "addTransaction": "Add transaction",
+    "newCategory": "New category",
+    "budgetSubtitle": "Monthly limits and keywords for automatic categories.",
+    "budgetNotify": "You get a notification when a category reaches 80% and 100% of its budget.",
+    "spendWeek": "Spending this week",
+    "addKeywordShort": "+ Word",
+    "setBudget": "Set budget"
   },
   "recap": {
     "title": "Recap",
