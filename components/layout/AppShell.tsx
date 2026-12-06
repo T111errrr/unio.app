@@ -78,7 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Drawer sidebar (hanya relevan di 768–1279 px). Esc dan klik di luar menutup. */}
       <dialog
         ref={drawerRef}
-        onClose={() => setDrawerOpen(false)}
+        onClose={(e) => { if (e.target === e.currentTarget) setDrawerOpen(false); }}
         onClick={(event) => {
           if (event.target === event.currentTarget) setDrawerOpen(false);
         }}

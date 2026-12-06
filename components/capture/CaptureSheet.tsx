@@ -69,7 +69,7 @@ export function CaptureSheet({ open, onClose, initialTab = "expense" }: Props) {
     <>
       <dialog
         ref={ref}
-        onClose={onClose}
+        onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}
         onClick={(e) => e.target === e.currentTarget && onClose()}
         aria-label={t("title")}
         className={cx(

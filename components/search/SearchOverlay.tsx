@@ -89,7 +89,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}
       aria-label={t("title")}
       className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink md:inset-x-0 md:top-24 md:bottom-auto md:m-auto md:h-auto md:max-w-170 md:overflow-hidden md:rounded-(--radius-card) md:bg-surface"
     >

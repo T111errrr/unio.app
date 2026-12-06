@@ -35,7 +35,7 @@ export function FullScreen({ open, onClose, title, right, desktop = "page", desk
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onClick={(event) => {
         // Drawer: klik di area gelap menutup.
         if (drawer && event.target === event.currentTarget) onClose();

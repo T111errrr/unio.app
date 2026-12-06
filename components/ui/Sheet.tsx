@@ -33,7 +33,7 @@ export function Sheet({ open, onClose, title, action, children }: Props) {
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

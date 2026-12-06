@@ -33,7 +33,7 @@ export function Dialog({ open, onClose, type = "confirm", title, message, confir
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

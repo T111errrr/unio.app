@@ -19,8 +19,10 @@ export function TransferSheet({ open, pockets, from, to, initialAmount, onClose,
   useEffect(() => {
     if (!open) return;
     setA(initialAmount ? new Intl.NumberFormat("id-ID").format(initialAmount) : "");
-    setSrc(from ?? pockets.find((p) => p.kind !== "paylater")?.name ?? "");
-    setDst(to ?? pockets.find((p) => p.name !== (from ?? ""))?.name ?? "");
+    const source = from ?? pockets.find((p) => p.kind !== "paylater")?.name ?? "";
+    setSrc(source);
+    // Tujuan bawaan: kantong lain (bukan kantong asal), supaya Transfer langsung bisa dipakai.
+    setDst(to ?? pockets.find((p) => p.name !== source)?.name ?? "");
   }, [open, from, to, initialAmount, pockets]);
 
   const amount = digitsToNumber(a);
