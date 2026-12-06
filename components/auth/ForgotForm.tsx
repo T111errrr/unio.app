@@ -5,7 +5,6 @@ import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { fieldErrors, forgotSchema, type FieldErrors } from "@/lib/schemas/auth";
-import { createClient } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { CheckEmailNotice } from "./CheckEmailNotice";
 
@@ -28,6 +27,7 @@ export function ForgotForm() {
     }
     setErrors({});
     setLoading(true);
+    const { createClient } = await import("@/lib/supabase/client");
     const { error } = await createClient().auth.resetPasswordForEmail(parsed.data.email, {
       redirectTo: `${window.location.origin}/api/auth/callback?next=/settings`,
     });

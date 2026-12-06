@@ -19,7 +19,7 @@ export type InboxItem = {
   title?: string;
 };
 export type InboxStatus = "loading" | "ready" | "error";
-type Scenario = "default" | "empty" | "error" | "offline";
+type Scenario = "default" | "empty" | "error" | "offline" | "loading";
 type State = { status: InboxStatus; items: InboxItem[]; unsynced: boolean };
 
 function create(): InboxItem[] {
@@ -56,11 +56,12 @@ export const inboxStore = {
     // Skenario yang sama sudah termuat: jangan timpa data yang baru ditambah/diubah pengguna saat pindah halaman.
     if (loaded === scenario && state.status === "ready") return;
     loaded = scenario;
-    set({ status: "loading", unsynced: false });
-    setTimeout(() => {
+    // ?state=loading menahan skeleton (untuk melihat state Loading di Figma). Skenario lain langsung siap, tanpa jeda buatan.
+    if (scenario === "loading") return set({ status: "loading", unsynced: false });
+    (() => {
       if (scenario === "error") return set({ status: "error", items: [] });
       set({ status: "ready", items: scenario === "empty" ? [] : create(), unsynced: scenario === "offline" });
-    }, 700);
+    })();
   },
   /** Dipakai saat entri dilengkapi / dihapus. Mengembalikan entri agar bisa di-Undo. */
   take(id: string): InboxItem | undefined {

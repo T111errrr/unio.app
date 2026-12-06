@@ -20,7 +20,10 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     description: t("tagline"),
     applicationName: t("name"),
     appleWebApp: { capable: true, title: t("name"), statusBarStyle: "default" },
-    icons: { apple: "/icons/apple-touch-icon.png" },
+    icons: {
+      icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
+      apple: "/icons/apple-touch-icon.png",
+    },
   };
 }
 

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { Link, useRouter } from "@/i18n/navigation";
 import { fieldErrors, signupSchema, type FieldErrors } from "@/lib/schemas/auth";
-import { createClient } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 import { CheckEmailNotice } from "./CheckEmailNotice";
 
@@ -36,6 +35,7 @@ export function SignupForm() {
     setErrors({});
     setLoading(true);
     const { name, email, password } = parsed.data;
+    const { createClient } = await import("@/lib/supabase/client");
     const { data: result, error } = await createClient().auth.signUp({
       email,
       password,

@@ -15,7 +15,7 @@ export type Note = {
 };
 
 export type NotesStatus = "loading" | "ready" | "error";
-type Scenario = "default" | "empty" | "error" | "offline";
+type Scenario = "default" | "empty" | "error" | "offline" | "loading";
 type State = { status: NotesStatus; notes: Note[]; folders: string[]; unsynced: boolean };
 
 const DEFAULT_FOLDERS = ["Pribadi", "Kantor", "Ide"];
@@ -39,11 +39,12 @@ export const notesStore = {
     // Skenario yang sama sudah termuat: jangan timpa data yang baru ditambah/diubah pengguna saat pindah halaman.
     if (loaded === scenario && state.status === "ready") return;
     loaded = scenario;
-    set({ status: "loading", unsynced: false });
-    setTimeout(() => {
+    // ?state=loading menahan skeleton (untuk melihat state Loading di Figma). Skenario lain langsung siap, tanpa jeda buatan.
+    if (scenario === "loading") return set({ status: "loading", unsynced: false });
+    (() => {
       if (scenario === "error") return set({ status: "error", notes: [] });
       set({ status: "ready", notes: scenario === "empty" ? [] : createMockNotes(), unsynced: scenario === "offline" });
-    }, 700);
+    })();
   },
   add(input: Omit<Note, "id" | "at" | "pinned" | "deletedAt">): string {
     const id = `n${Date.now()}${Math.floor(Math.random() * 1000)}`;

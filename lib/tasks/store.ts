@@ -5,7 +5,7 @@ import { createMockTasks } from "./mock";
 import type { Task, TasksStatus } from "./types";
 
 type State = { status: TasksStatus; tasks: Task[]; unsynced: boolean };
-type Scenario = "default" | "empty" | "error" | "offline";
+type Scenario = "default" | "empty" | "error" | "offline" | "loading";
 
 let state: State = { status: "loading", tasks: [], unsynced: false };
 let loaded: Scenario | null = null;
@@ -25,21 +25,22 @@ export const tasksStore = {
     return () => listeners.delete(l);
   },
   getSnapshot: () => state,
-  load(scenario: "default" | "empty" | "error" | "offline" = "default") {
+  load(scenario: Scenario = "default") {
     // Skenario yang sama sudah termuat: jangan timpa data yang baru ditambah/diubah pengguna saat pindah halaman.
     if (loaded === scenario && state.status === "ready") return;
     // Pemuatan pertama: tugas yang sudah ditambah sebelum halaman Tugas dibuka (mis. dari Inbox) tetap dipertahankan.
     if (loaded === null) seed = state.tasks;
     loaded = scenario;
-    set({ status: "loading", unsynced: false });
-    setTimeout(() => {
+    // ?state=loading menahan skeleton (untuk melihat state Loading di Figma). Skenario lain langsung siap, tanpa jeda buatan.
+    if (scenario === "loading") return set({ status: "loading", unsynced: false });
+    (() => {
       if (scenario === "error") return set({ status: "error", tasks: [] });
       set({
         status: "ready",
         tasks: scenario === "empty" ? seed : [...seed, ...createMockTasks()],
         unsynced: scenario === "offline",
       });
-    }, 700);
+    })();
   },
   toggle(id: string) {
     set({ tasks: state.tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t)) });

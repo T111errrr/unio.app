@@ -32,6 +32,7 @@ test.describe("Animasi (HP)", () => {
   test.use({ viewport: MOBILE });
 
   test("pil tab bar meluncur bertahap antar tab", async ({ page }) => {
+    await page.request.get("/tasks"); // hangatkan rute (server dev mengompilasi saat pertama diminta)
     await page.goto("/today");
     await page.waitForTimeout(800);
     const xs = await jalankan(
@@ -80,6 +81,7 @@ test.describe("Animasi (desktop)", () => {
   test.use({ viewport: DESKTOP });
 
   test("penanda sidebar meluncur ke menu baru", async ({ page }) => {
+    await page.request.get("/finance");
     await page.goto("/today");
     await page.waitForTimeout(800);
     const ys = await jalankan(
@@ -145,6 +147,7 @@ test.describe("Kurangi gerakan", () => {
   test.use({ viewport: MOBILE });
 
   test("pil tab bar dan sheet langsung pindah tanpa animasi", async ({ page }) => {
+    await page.request.get("/tasks");
     await page.addInitScript(() => localStorage.setItem("unio-reduce-motion", "1"));
     await page.goto("/today");
     await page.waitForTimeout(800);

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/Button";
 import { TextField } from "@/components/ui/TextField";
 import { Link, useRouter } from "@/i18n/navigation";
 import { fieldErrors, loginSchema, type FieldErrors } from "@/lib/schemas/auth";
-import { createClient } from "@/lib/supabase/client";
 import { hasSupabaseEnv } from "@/lib/supabase/env";
 
 export function LoginForm() {
@@ -31,6 +30,8 @@ export function LoginForm() {
       return;
     }
     setLoading(true);
+    // Dimuat malas: paket Supabase (±54 kB) tidak perlu diunduh sebelum formulir dikirim.
+    const { createClient } = await import("@/lib/supabase/client");
     const { error } = await createClient().auth.signInWithPassword(parsed.data);
     if (error) {
       setLoading(false);

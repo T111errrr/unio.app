@@ -35,7 +35,7 @@ export type Pocket = {
 export type BudgetCategory = { id: string; name: string; emoji: string; limit: number; keywords: string[] };
 
 export type FinanceStatus = "loading" | "ready" | "error";
-type Scenario = "default" | "empty" | "error" | "offline";
+type Scenario = "default" | "empty" | "error" | "offline" | "loading";
 type State = {
   status: FinanceStatus;
   transactions: Transaction[];
@@ -83,8 +83,9 @@ export const financeStore = {
     // Skenario yang sama sudah termuat: jangan timpa data yang baru ditambah/diubah pengguna saat pindah halaman.
     if (loaded === scenario && state.status === "ready") return;
     loaded = scenario;
-    set({ status: "loading", unsynced: false });
-    setTimeout(() => {
+    // ?state=loading menahan skeleton (untuk melihat state Loading di Figma). Skenario lain langsung siap, tanpa jeda buatan.
+    if (scenario === "loading") return set({ status: "loading", unsynced: false });
+    (() => {
       if (scenario === "error") return set({ status: "error", transactions: [], pockets: [] });
       if (scenario === "empty") return set({ status: "ready", transactions: [], pockets: [] });
       set({
@@ -94,7 +95,7 @@ export const financeStore = {
         budget: { monthly: 8_000_000, categories: createMockCategories() },
         unsynced: scenario === "offline",
       });
-    }, 700);
+    })();
   },
   add(input: Omit<Transaction, "id" | "at"> & { at?: string }): string {
     const tx: Transaction = { ...input, id: `tx${Date.now()}${Math.floor(Math.random() * 1000)}`, at: input.at ?? new Date().toISOString() };
