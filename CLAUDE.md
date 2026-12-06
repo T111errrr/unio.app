@@ -70,7 +70,10 @@ supabase/migrations/, supabase/tests/
 
 1. Baca tugas di `docs/handoff/tugas.md`, buka frame Figma terkait (ID di `figma-map.md`) sebelum menulis kode.
 2. Branch `tugas/<id>-<nama-singkat>`, commit kecil berbahasa Indonesia, satu PR per tugas.
-3. Sebelum membuka PR jalankan: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+3. Sebelum membuka PR jalankan: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, dan
+   `npm run test:e2e` (uji alur di browser, ± 9 menit; untuk perubahan kecil cukup berkas yang terkait, mis.
+   `npx playwright test e2e/tasks.spec.ts`). Fitur atau alur baru harus ikut diberi uji di `e2e/`. Di GitHub,
+   uji e2e otomatis jalan saat PR dibuka.
    Untuk perubahan skema: jalankan `supabase/tests/rls_check.sql` di database uji.
 4. Deskripsi PR: apa yang berubah, layar mana yang perlu dicek Jeff (light + dark, 390 / 1264 / 1440),
    dan apa yang belum selesai. Jangan menyatakan selesai bila ada tes gagal.

@@ -1,6 +1,7 @@
 import { defineConfig } from "@playwright/test";
 
 const PORT = process.env.PORT ?? "3000";
+const CI = !!process.env.CI;
 
 /**
  * Uji end-to-end (alur nyata di browser). Jalankan: `npm run test:e2e`.
@@ -12,6 +13,7 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: false,
   workers: 1,
+  retries: CI ? 1 : 0,
   timeout: 90_000,
   expect: { timeout: 10_000 },
   reporter: [["list"]],
@@ -22,9 +24,10 @@ export default defineConfig({
     locale: "id-ID",
   },
   webServer: {
-    command: "npm run dev",
+    // Di CI: build produksi lalu `next start` (lebih stabil dan cepat dari server dev). Lokal: server dev.
+    command: CI ? "npm run build && npm run start" : "npm run dev",
     url: `http://localhost:${PORT}/today`,
-    reuseExistingServer: true,
+    reuseExistingServer: !CI,
     timeout: 240_000,
   },
 });
