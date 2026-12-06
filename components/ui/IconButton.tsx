@@ -23,7 +23,7 @@ export function IconButton({ icon, label, variant = "secondary", className, type
         !custom && "size-14",
         // Tampilan kecil (36 px) tetap punya area tekan 44 px.
         small && "before:absolute before:-inset-1 before:content-['']",
-        "transition-opacity duration-(--duration-fade) active:opacity-85 disabled:pointer-events-none",
+        "transition-[opacity,scale] duration-(--duration-fade) ease-(--ease-spring) active:scale-[0.94] active:opacity-90 disabled:pointer-events-none",
         variant === "primary"
           ? "bg-accent text-on-accent shadow-(--shadow-button-bevel) disabled:bg-disabled disabled:text-on-disabled"
           : "border border-border bg-surface text-ink shadow-(--shadow-surface-floating) disabled:text-ink-tertiary",

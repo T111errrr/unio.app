@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { m } from "motion/react";
+import { useSprings } from "@/components/motion/useSprings";
 import { useTranslations } from "next-intl";
 import { useInbox } from "@/lib/inbox/store";
 import { useTasks } from "@/lib/tasks/store";
@@ -25,11 +27,12 @@ const ROW = "relative flex items-center rounded-(--radius-l) transition-colors d
 
 const LIST_EMOJI: Record<TaskListId, string> = { kantor: "💼", pribadi: "🏠", ide: "💡" };
 
-function NavLink({ item, variant, count, onNavigate }: { item: NavItem; variant: "full" | "rail"; count?: number; onNavigate?: () => void }) {
+function NavLink({ item, variant, count, pillId, onNavigate }: { item: NavItem; variant: "full" | "rail"; count?: number; pillId: string; onNavigate?: () => void }) {
   const t = useTranslations("nav");
   const pathname = usePathname();
   const active = isActive(pathname, item.href);
   const rail = variant === "rail";
+  const { spring } = useSprings();
   return (
     <Link
       href={item.href}
@@ -40,13 +43,17 @@ function NavLink({ item, variant, count, onNavigate }: { item: NavItem; variant:
       className={cx(
         ROW,
         rail ? "w-full justify-center" : "gap-3 px-3",
-        active ? "bg-card-dark text-on-card-dark" : "text-ink hover:bg-field",
+        active ? "text-on-card-dark" : "text-ink hover:bg-field",
       )}
     >
-      <Icon name={item.icon} size="small" />
-      {!rail && <span className={cx("t-subheadline flex-1", active && "font-semibold")}>{t(item.label)}</span>}
+      {/* Penanda aktif meluncur dari menu ke menu (shared layout); satu id per sidebar supaya rail/penuh/drawer tidak saling berebut. */}
+      {active && (
+        <m.span layoutId={pillId} transition={spring} aria-hidden="true" className="absolute inset-0 rounded-(--radius-l) bg-card-dark" />
+      )}
+      <Icon name={item.icon} size="small" className="relative z-10" />
+      {!rail && <span className={cx("t-subheadline relative z-10 flex-1", active && "font-semibold")}>{t(item.label)}</span>}
       {!rail && count ? (
-        <span className={cx("t-caption-1 rounded-(--radius-full) px-2 py-0.5", active ? "bg-on-card-dark/20 text-on-card-dark" : "bg-field text-ink-secondary")}>{count}</span>
+        <span className={cx("t-caption-1 relative z-10 rounded-(--radius-full) px-2 py-0.5", active ? "bg-on-card-dark/20 text-on-card-dark" : "bg-field text-ink-secondary")}>{count}</span>
       ) : null}
     </Link>
   );
@@ -59,6 +66,7 @@ export function SidebarBody({ variant, onToggle, onCapture, onSearch, onNavigate
   const ts = useTranslations("state");
   const tl = useTranslations("tasks.lists");
   const rail = variant === "rail";
+  const pillId = useId();
   const inboxCount = useInbox().items.length;
   const { status, tasks } = useTasks();
   const openTasks = status === "ready" ? tasks.filter((x) => !x.deletedAt && !x.done).length : 0;
@@ -141,7 +149,7 @@ export function SidebarBody({ variant, onToggle, onCapture, onSearch, onNavigate
       <ul className="flex flex-col gap-1">
         {SIDEBAR_ITEMS.map((item) => (
           <li key={item.href}>
-            <NavLink item={item} variant={variant} count={counts[item.href]} onNavigate={onNavigate} />
+            <NavLink item={item} variant={variant} count={counts[item.href]} pillId={pillId} onNavigate={onNavigate} />
           </li>
         ))}
       </ul>
@@ -168,7 +176,7 @@ export function SidebarBody({ variant, onToggle, onCapture, onSearch, onNavigate
 
       <div className="flex-1" />
 
-      <NavLink item={SETTINGS_ITEM} variant={variant} onNavigate={onNavigate} />
+      <NavLink item={SETTINGS_ITEM} variant={variant} pillId={pillId} onNavigate={onNavigate} />
       <div className={cx("flex items-center pt-1", rail ? "justify-center" : "gap-2.5 pl-2")}>
         <span
           aria-hidden="true"

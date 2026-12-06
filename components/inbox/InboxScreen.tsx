@@ -7,6 +7,8 @@ import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
+import { AnimatePresence } from "motion/react";
+import { Pop } from "@/components/motion/Pop";
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { Toast } from "@/components/ui/Toast";
@@ -149,9 +151,10 @@ export function InboxScreen() {
           </div>
           <div className="contents lg:grid lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-4">
           <div className="contents md:flex md:min-w-0 md:flex-col md:gap-3">
+          <AnimatePresence initial={false}>
           {shown.map((i) => (
+            <Pop key={`row-${i.id}`} className="hidden lg:block">
             <button
-              key={`row-${i.id}`}
               type="button"
               onClick={() => setSelId(i.id)}
               aria-current={selected?.id === i.id ? "true" : undefined}
@@ -171,9 +174,13 @@ export function InboxScreen() {
                 {i.issue === "date" && i.dateHint ? t("dateRead", { date: dateFmt.format(new Date(i.dateHint)) }) : t(`issue.${i.issue}`)}
               </Badge>
             </button>
+            </Pop>
           ))}
+          </AnimatePresence>
+          <AnimatePresence initial={false}>
           {shown.map((i) => (
-            <section key={i.id} className={cx(CARD, "flex flex-col gap-2.5 py-4 lg:hidden")}>
+            <Pop key={i.id} className="lg:hidden">
+            <section className={cx(CARD, "flex flex-col gap-2.5 py-4")}>
               <div className="flex items-center gap-2.5">
                 <span className="flex size-9 items-center justify-center rounded-(--radius-m) bg-field">
                   <Icon name={i.kind === "task" ? "nav-tasks" : "nav-finance"} size="small" />
@@ -197,7 +204,9 @@ export function InboxScreen() {
                 )}
               </div>
             </section>
+            </Pop>
           ))}
+          </AnimatePresence>
           </div>
           {selected && (
             <aside className="sticky top-8 hidden flex-col gap-4 rounded-(--radius-card) border border-border bg-surface p-6 shadow-(--shadow-card-soft) lg:flex">

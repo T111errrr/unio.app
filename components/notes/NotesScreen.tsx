@@ -3,6 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { AnimatePresence } from "motion/react";
+import { Pop } from "@/components/motion/Pop";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
@@ -80,7 +82,11 @@ export function NotesScreen() {
     setOpenId(id);
   }
   function card(n: Note) {
-    return <NoteCard key={n.id} note={n} date={dateFmt.format(new Date(n.at))} pinLabel={t("pinned")} selected={wide && n.id === openId} onOpen={() => setOpenId(n.id)} />;
+    return (
+      <Pop key={n.id} className="-m-[3px] p-[3px]">
+        <NoteCard note={n} date={dateFmt.format(new Date(n.at))} pinLabel={t("pinned")} selected={wide && n.id === openId} onOpen={() => setOpenId(n.id)} />
+      </Pop>
+    );
   }
 
   const loading = status === "loading";
@@ -201,7 +207,7 @@ export function NotesScreen() {
         <>
           <section className={CARD_P}>
             <h2 className="t-headline py-2">{t("results", { count: results.length, query: query.trim() })}</h2>
-            <div className="flex flex-col gap-2.5">{results.map(card)}</div>
+            <div className="flex flex-col gap-2.5"><AnimatePresence initial={false}>{results.map(card)}</AnimatePresence></div>
           </section>
           <section className={cx(CARD, "flex flex-col items-center gap-1 py-4 text-center")}>
             <p className="t-body-em">{t("notFoundTitle")}</p>
@@ -217,7 +223,7 @@ export function NotesScreen() {
           {pinned.length > 0 && (
             <section className={CARD_P}>
               <h2 className="t-headline py-2">{t("pinnedTitle")}</h2>
-              <div className="flex flex-col gap-2.5">{pinned.map(card)}</div>
+              <div className="flex flex-col gap-2.5"><AnimatePresence initial={false}>{pinned.map(card)}</AnimatePresence></div>
             </section>
           )}
           {rest.length > 0 && (
@@ -228,7 +234,7 @@ export function NotesScreen() {
                   {sort === "recent" ? t("sort") : t("sortTitle")}
                 </button>
               </div>
-              <div className="flex flex-col gap-2.5">{rest.map(card)}</div>
+              <div className="flex flex-col gap-2.5"><AnimatePresence initial={false}>{rest.map(card)}</AnimatePresence></div>
             </section>
           )}
         </>

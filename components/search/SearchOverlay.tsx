@@ -91,7 +91,7 @@ export function SearchOverlay({ open, onClose }: { open: boolean; onClose: () =>
       ref={ref}
       onClose={(e) => { if (e.target === e.currentTarget) onClose(); }}
       aria-label={t("title")}
-      className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink md:inset-x-0 md:top-24 md:bottom-auto md:m-auto md:h-auto md:max-w-170 md:overflow-hidden md:rounded-(--radius-card) md:bg-surface"
+      className="motion-sheet fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink md:inset-x-0 md:top-24 md:bottom-auto md:m-auto md:h-auto md:max-w-170 md:overflow-hidden md:rounded-(--radius-card) md:bg-surface"
     >
       <div className="flex h-full flex-col gap-3 overflow-y-auto px-4 pt-[max(1rem,env(safe-area-inset-top))] pb-10 md:h-auto md:max-h-[34rem] md:gap-0 md:p-0">
         <div className="flex items-center gap-3 md:border-b md:border-divider md:px-6">

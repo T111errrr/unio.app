@@ -1,17 +1,23 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { AnimatePresence, m } from "motion/react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { Icon } from "@/components/ui/Icon";
 import { cx } from "@/lib/cx";
+import { useSprings } from "@/components/motion/useSprings";
 import { TAB_ITEMS, isActive } from "./nav-items";
 
 type Props = { onCapture?: () => void };
 
-/** Tab bar melayang untuk mobile (< 768 px): pil 5 tab + tombol tangkap. Tab aktif menampilkan label. */
+/**
+ * Tab bar melayang untuk mobile (< 768 px): pil 5 tab + tombol tangkap.
+ * Penanda tab aktif meluncur antar tab (layoutId) dan labelnya membuka/menutup dengan pegas.
+ */
 export function TabBar({ onCapture }: Props) {
   const t = useTranslations("nav");
   const pathname = usePathname();
+  const { spring, press } = useSprings();
 
   return (
     <>
@@ -34,27 +40,52 @@ export function TabBar({ onCapture }: Props) {
                 aria-current={active ? "page" : undefined}
                 aria-label={active ? undefined : t(item.label)}
                 className={cx(
-                  "relative flex h-13 items-center justify-center gap-1.5 rounded-(--radius-full)",
+                  "relative flex h-13 items-center justify-center rounded-(--radius-full) px-2.5",
                   "transition-colors duration-(--duration-fade)",
                   "before:absolute before:inset-y-0 before:-inset-x-0.5 before:content-['']",
-                  active ? "bg-field pr-3.5 pl-3 text-ink" : "w-10 text-ink-secondary",
+                  active ? "text-ink" : "text-ink-secondary",
                 )}
               >
-                <Icon name={item.icon} filled={active} />
-                {active && <span className="t-subheadline-em">{t(item.label)}</span>}
+                {active && (
+                  <m.span
+                    layoutId="tabbar-pill"
+                    transition={spring}
+                    aria-hidden="true"
+                    className="absolute inset-0 rounded-(--radius-full) bg-field"
+                  />
+                )}
+                <m.span className="relative z-10 flex items-center" whileTap={{ scale: 0.9 }} transition={press}>
+                  <Icon name={item.icon} filled={active} />
+                  <AnimatePresence initial={false}>
+                    {active && (
+                      <m.span
+                        key="label"
+                        initial={{ width: 0, opacity: 0 }}
+                        animate={{ width: "auto", opacity: 1 }}
+                        exit={{ width: 0, opacity: 0 }}
+                        transition={spring}
+                        className="overflow-hidden"
+                      >
+                        <span className="t-subheadline-em block pr-1 pl-1.5 whitespace-nowrap">{t(item.label)}</span>
+                      </m.span>
+                    )}
+                  </AnimatePresence>
+                </m.span>
               </Link>
             </li>
           );
         })}
       </ul>
-      <button
+      <m.button
         type="button"
         onClick={onCapture}
         aria-label={t("quickCapture")}
-        className="pointer-events-auto relative flex size-15 shrink-0 items-center justify-center rounded-(--radius-full) border border-border bg-surface text-ink shadow-(--shadow-surface-floating) active:opacity-85"
+        whileTap={{ scale: 0.92 }}
+        transition={press}
+        className="pointer-events-auto relative flex size-15 shrink-0 items-center justify-center rounded-(--radius-full) border border-border bg-surface text-ink shadow-(--shadow-surface-floating)"
       >
         <Icon name="add" size="large" />
-      </button>
+      </m.button>
     </nav>
     </>
   );

@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { AnimatePresence } from "motion/react";
+import { Pop } from "@/components/motion/Pop";
 import { Toast } from "@/components/ui/Toast";
 import { cx } from "@/lib/cx";
 import { categorySpent, compact, monthSpent, POCKET_ICON, rupiah } from "@/lib/finance/calc";
@@ -203,9 +205,13 @@ export function FinanceScreen() {
               groups.map((g) => (
                 <div key={g.key}>
                   <p className="t-footnote-em pt-2 text-ink-secondary">{g.label}</p>
+                  <AnimatePresence initial={false}>
                   {g.items.map((x, i) => (
-                    <TxRow key={x.id} tx={x} categoryLabel={catLabel(x.category)} right={g.key === "today" || g.key === "yesterday" ? hhmm(x.at) : hhmm(x.at)} divider={i < g.items.length - 1} onOpen={() => setTxId(x.id)} />
+                    <Pop key={x.id}>
+                    <TxRow tx={x} categoryLabel={catLabel(x.category)} right={g.key === "today" || g.key === "yesterday" ? hhmm(x.at) : hhmm(x.at)} divider={i < g.items.length - 1} onOpen={() => setTxId(x.id)} />
+                    </Pop>
                   ))}
+                  </AnimatePresence>
                 </div>
               ))
             )}

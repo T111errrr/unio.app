@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { LOCALE_INIT_SCRIPT, THEME_INIT_SCRIPT } from "@/lib/theme";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "../globals.css";
@@ -48,7 +49,9 @@ export default async function LocaleLayout({
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + LOCALE_INIT_SCRIPT }} />
       </head>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          <MotionProvider>{children}</MotionProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

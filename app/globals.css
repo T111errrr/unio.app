@@ -61,10 +61,16 @@ body {
  * otomatis ikut "Kurangi gerakan". Overlay memakai <dialog> bawaan: keadaan
  * tutup = gaya dasar, keadaan buka = [open], awal buka = @starting-style.
  * ------------------------------------------------------------------------- */
+/* Kurva pegas ala Framer (stiffness 420, damping 30). Durasi tetap dari token, jadi ikut "Kurangi gerakan". */
+:root {
+  --ease-spring: linear(0, 0.0492, 0.1656, 0.312, 0.4634, 0.604, 0.7252, 0.8238, 0.8996, 0.9547, 0.9922, 1.0157, 1.0285, 1.0337, 1.0338, 1.0307, 1.0261, 1.0209, 1.0159, 1.0114, 1.0076, 1.0046, 1.0024, 1.0008, 0.9998, 0.9992, 0.9989, 0.9988, 0.9989, 1, 0.9992, 0.9994, 1, 1, 1, 1, 1);
+}
+
 @layer components {
   .motion-dialog,
   .motion-sheet,
-  .motion-drawer {
+  .motion-drawer,
+  .motion-push {
     transition-property: opacity, translate, scale, overlay, display;
     transition-duration: var(--duration-close);
     transition-timing-function: var(--ease-close);
@@ -72,13 +78,15 @@ body {
   }
   .motion-dialog[open],
   .motion-sheet[open],
-  .motion-drawer[open] {
+  .motion-drawer[open],
+  .motion-push[open] {
     transition-duration: var(--duration-sheet);
-    transition-timing-function: var(--ease-ios);
+    transition-timing-function: var(--ease-spring);
   }
   .motion-dialog::backdrop,
   .motion-sheet::backdrop,
-  .motion-drawer::backdrop {
+  .motion-drawer::backdrop,
+  .motion-push::backdrop {
     background-color: transparent;
     transition-property: background-color, overlay, display;
     transition-duration: var(--duration-close);
@@ -87,8 +95,28 @@ body {
   }
   .motion-dialog[open]::backdrop,
   .motion-sheet[open]::backdrop,
-  .motion-drawer[open]::backdrop {
+  .motion-drawer[open]::backdrop,
+  .motion-push[open]::backdrop {
     background-color: var(--unio-scrim);
+  }
+
+  /* Layar penuh (detail, editor): masuk dari kanan seperti push iOS. Di desktop, halaman cukup fade + membesar halus. */
+  .motion-push {
+    translate: 100% 0;
+  }
+  .motion-push[open] {
+    translate: 0 0;
+  }
+  @media (min-width: 768px) {
+    .motion-push-page {
+      translate: none;
+      opacity: 0;
+      scale: 0.97;
+    }
+    .motion-push-page[open] {
+      opacity: 1;
+      scale: 1;
+    }
   }
 
   /* Dialog: muncul membesar halus dari tengah. */
@@ -134,7 +162,7 @@ body {
     animation: unio-page-in var(--duration-fade) var(--ease-ios) backwards;
   }
   .motion-toast {
-    animation: unio-toast-in var(--duration-sheet) var(--ease-ios) both;
+    animation: unio-toast-in var(--duration-sheet) var(--ease-spring) both;
   }
 }
 
@@ -149,9 +177,13 @@ body {
   .motion-drawer[open] {
     translate: -100% 0;
   }
+  .motion-push[open] {
+    translate: 100% 0;
+  }
   .motion-dialog[open]::backdrop,
   .motion-sheet[open]::backdrop,
-  .motion-drawer[open]::backdrop {
+  .motion-drawer[open]::backdrop,
+  .motion-push[open]::backdrop {
     background-color: transparent;
   }
 }
@@ -161,6 +193,11 @@ body {
       translate: none;
       opacity: 0;
       scale: 0.94;
+    }
+    .motion-push-page[open] {
+      translate: none;
+      opacity: 0;
+      scale: 0.97;
     }
   }
 }

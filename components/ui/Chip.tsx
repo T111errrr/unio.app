@@ -22,7 +22,7 @@ export function Chip({ children, style = "light", showChevron = false, onClick, 
   const classes = cx(
     "t-footnote-em relative inline-flex h-[30px] items-center gap-1.5 rounded-(--radius-m) py-1.5 pl-3 pr-2.5",
     STYLES[style],
-    onClick && "before:absolute before:-inset-y-[7px] before:inset-x-0 before:content-['']",
+    onClick && "before:absolute before:-inset-y-[7px] before:inset-x-0 before:content-[''] transition-[scale] duration-(--duration-fade) ease-(--ease-spring) active:scale-[0.95]",
     className,
   );
   const content = (

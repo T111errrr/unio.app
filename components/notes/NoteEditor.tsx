@@ -112,7 +112,7 @@ export function NoteEditor({ note, folders, onClose, onDelete, panel = false }: 
       }}
       aria-label={t("editor")}
       className={cx(
-        "fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink",
+        "motion-push motion-push-page fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink",
         // Desktop: panel kanan sejajar daftar (Figma 155:6015)
         "md:inset-0 md:m-auto md:h-[85dvh] md:max-w-2xl md:rounded-(--radius-card)",
         "lg:top-31 lg:right-10 lg:bottom-8 lg:left-auto lg:z-30 lg:m-0 lg:h-auto lg:w-[calc(100vw-548px)] lg:max-w-none lg:bg-surface lg:shadow-(--shadow-card-soft) xl:w-[calc(100vw-725px)]",

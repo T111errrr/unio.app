@@ -16,6 +16,8 @@ import { tasksStore, useTasks } from "@/lib/tasks/store";
 import { TASK_LISTS, type Task, type TaskListId, type TasksView } from "@/lib/tasks/types";
 import { Dialog } from "@/components/ui/Dialog";
 import { Toast } from "@/components/ui/Toast";
+import { AnimatePresence } from "motion/react";
+import { Pop } from "@/components/motion/Pop";
 import { Sheet } from "@/components/ui/Sheet";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { TaskDetail, TaskMoreMenu } from "./TaskDetail";
@@ -215,9 +217,10 @@ export function TasksScreen() {
               </button>
             </h2>
           )}
+          <AnimatePresence initial={false}>
           {!folded && g.items.map((task, i) => (
+            <Pop key={task.id}>
             <TaskRow
-              key={task.id}
               title={task.title}
               subtitle={subtitle(task, groupKeyOf(task, now), now)}
               done={task.done}
@@ -235,7 +238,9 @@ export function TasksScreen() {
                 onDelete: () => setDeleteId(task.id),
               }}
             />
+            </Pop>
           ))}
+          </AnimatePresence>
         </section>
         );
       })}

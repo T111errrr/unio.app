@@ -23,7 +23,7 @@ const VARIANTS = {
 } as const;
 
 const BASE =
-  "t-body-em inline-flex h-14 items-center justify-center gap-2 rounded-(--radius-control) px-6 transition-opacity duration-(--duration-fade) active:opacity-85";
+  "t-body-em inline-flex h-14 items-center justify-center gap-2 rounded-(--radius-control) px-6 transition-[opacity,scale] duration-(--duration-fade) ease-(--ease-spring) active:scale-[0.97] active:opacity-90";
 
 /** Tautan yang tampil seperti Button (untuk navigasi; tombol di dalam <a> tidak valid). */
 export function LinkButton({
@@ -59,7 +59,7 @@ export function Button({
       type={type}
       className={cx(
         "t-body-em inline-flex h-14 items-center justify-center gap-2 rounded-(--radius-control) px-6",
-        "transition-opacity duration-(--duration-fade) active:opacity-85 disabled:pointer-events-none",
+        "transition-[opacity,scale] duration-(--duration-fade) ease-(--ease-spring) active:scale-[0.97] active:opacity-90 disabled:pointer-events-none",
         VARIANTS[variant],
         variant === "primary" && tone === "destructive" && "bg-destructive",
         fullWidth && "w-full",

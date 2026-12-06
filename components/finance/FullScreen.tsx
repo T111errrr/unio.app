@@ -42,7 +42,8 @@ export function FullScreen({ open, onClose, title, right, desktop = "page", desk
       }}
       aria-label={title}
       className={cx(
-        "fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink",
+        "motion-push fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-background p-0 text-ink",
+        !drawer && "motion-push-page",
         drawer
           ? "md:inset-y-0 md:right-0 md:left-auto md:w-104 md:rounded-l-(--radius-card) md:bg-surface"
           : "md:left-18 md:w-auto xl:left-62 md:backdrop:bg-transparent",
