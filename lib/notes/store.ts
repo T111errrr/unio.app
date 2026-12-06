@@ -20,6 +20,7 @@ type State = { status: NotesStatus; notes: Note[]; folders: string[]; unsynced: 
 
 const DEFAULT_FOLDERS = ["Pribadi", "Kantor", "Ide"];
 let state: State = { status: "ready", notes: createMockNotes(), folders: DEFAULT_FOLDERS, unsynced: false };
+let loaded: Scenario | null = "default";
 const listeners = new Set<() => void>();
 const set = (patch: Partial<State>) => {
   state = { ...state, ...patch };
@@ -35,6 +36,9 @@ export const notesStore = {
   },
   getSnapshot: () => state,
   load(scenario: Scenario = "default") {
+    // Skenario yang sama sudah termuat: jangan timpa data yang baru ditambah/diubah pengguna saat pindah halaman.
+    if (loaded === scenario && state.status === "ready") return;
+    loaded = scenario;
     set({ status: "loading", unsynced: false });
     setTimeout(() => {
       if (scenario === "error") return set({ status: "error", notes: [] });

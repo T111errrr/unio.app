@@ -38,6 +38,7 @@ function create(): InboxItem[] {
 }
 
 let state: State = { status: "ready", items: create(), unsynced: false };
+let loaded: Scenario | null = "default";
 const listeners = new Set<() => void>();
 const set = (p: Partial<State>) => {
   state = { ...state, ...p };
@@ -52,6 +53,9 @@ export const inboxStore = {
   },
   getSnapshot: () => state,
   load(scenario: Scenario = "default") {
+    // Skenario yang sama sudah termuat: jangan timpa data yang baru ditambah/diubah pengguna saat pindah halaman.
+    if (loaded === scenario && state.status === "ready") return;
+    loaded = scenario;
     set({ status: "loading", unsynced: false });
     setTimeout(() => {
       if (scenario === "error") return set({ status: "error", items: [] });

@@ -202,7 +202,10 @@
       "testOk": "Connected · {time}",
       "testFail": "Connection failed",
       "fail1": "Check your internet connection",
-      "fail2": "Make sure the API key in the Shortcut matches"
+      "fail2": "Make sure the API key in the Shortcut matches",
+      "revokeTitle": "Revoke API key?",
+      "revokeBody": "Every shortcut using this key stops working until you paste a new key.",
+      "revoked": "New key created"
     },
     "del": {
       "noteHint": "Items are permanently deleted after 30 days.",

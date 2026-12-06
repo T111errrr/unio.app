@@ -202,7 +202,10 @@
       "testOk": "Terhubung · {time}",
       "testFail": "Koneksi gagal",
       "fail1": "Periksa koneksi internet",
-      "fail2": "Pastikan kunci API di Shortcut sama"
+      "fail2": "Pastikan kunci API di Shortcut sama",
+      "revokeTitle": "Cabut API key?",
+      "revokeBody": "Semua shortcut yang memakai key ini berhenti bekerja sampai kamu menempel key baru.",
+      "revoked": "Key baru dibuat"
     },
     "del": {
       "emptyTitle": "Tidak ada item terhapus",

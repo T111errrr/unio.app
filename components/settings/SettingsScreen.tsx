@@ -302,6 +302,19 @@ export function SettingsScreen() {
           <Button variant="secondary" icon="retry" disabled={test === "loading"} onClick={sendTest}>{test === "loading" ? t("sc.testing") : t("sc.sendTest")}</Button>
           <div className="h-1" />
         </section>
+        <Dialog
+          open={revoke}
+          onClose={() => setRevoke(false)}
+          type="destructive"
+          title={t("sc.revokeTitle")}
+          message={t("sc.revokeBody")}
+          confirmLabel={t("sc.revoke")}
+          onConfirm={() => {
+            settingsStore.regenerateKey();
+            setRevoke(false);
+            setToast(t("sc.revoked"));
+          }}
+        />
       </>,
     );
   }

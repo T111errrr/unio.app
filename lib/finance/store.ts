@@ -51,6 +51,7 @@ let state: State = {
   budget: { monthly: 8_000_000, categories: createMockCategories() },
   unsynced: false,
 };
+let loaded: Scenario | null = "default";
 const listeners = new Set<() => void>();
 const set = (p: Partial<State>) => {
   state = { ...state, ...p };
@@ -79,6 +80,9 @@ export const financeStore = {
   },
   getSnapshot: () => state,
   load(scenario: Scenario = "default") {
+    // Skenario yang sama sudah termuat: jangan timpa data yang baru ditambah/diubah pengguna saat pindah halaman.
+    if (loaded === scenario && state.status === "ready") return;
+    loaded = scenario;
     set({ status: "loading", unsynced: false });
     setTimeout(() => {
       if (scenario === "error") return set({ status: "error", transactions: [], pockets: [] });

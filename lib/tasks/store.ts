@@ -5,8 +5,12 @@ import { createMockTasks } from "./mock";
 import type { Task, TasksStatus } from "./types";
 
 type State = { status: TasksStatus; tasks: Task[]; unsynced: boolean };
+type Scenario = "default" | "empty" | "error" | "offline";
 
 let state: State = { status: "loading", tasks: [], unsynced: false };
+let loaded: Scenario | null = null;
+/** Tugas yang sudah ditambah sebelum pemuatan pertama (mis. dari Inbox); disimpan di sini supaya tahan pemuatan ganda. */
+let seed: Task[] = [];
 const listeners = new Set<() => void>();
 
 function set(next: Partial<State>) {
@@ -22,12 +26,17 @@ export const tasksStore = {
   },
   getSnapshot: () => state,
   load(scenario: "default" | "empty" | "error" | "offline" = "default") {
+    // Skenario yang sama sudah termuat: jangan timpa data yang baru ditambah/diubah pengguna saat pindah halaman.
+    if (loaded === scenario && state.status === "ready") return;
+    // Pemuatan pertama: tugas yang sudah ditambah sebelum halaman Tugas dibuka (mis. dari Inbox) tetap dipertahankan.
+    if (loaded === null) seed = state.tasks;
+    loaded = scenario;
     set({ status: "loading", unsynced: false });
     setTimeout(() => {
       if (scenario === "error") return set({ status: "error", tasks: [] });
       set({
         status: "ready",
-        tasks: scenario === "empty" ? [] : createMockTasks(),
+        tasks: scenario === "empty" ? seed : [...seed, ...createMockTasks()],
         unsynced: scenario === "offline",
       });
     }, 700);
