@@ -9,6 +9,7 @@ import { Icon, type IconName } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import { SegmentedControl } from "@/components/ui/SegmentedControl";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ToastSlot } from "@/components/motion/ToastSlot";
 import { Toast } from "@/components/ui/Toast";
 import { TaskRow } from "@/components/tasks/TaskRow";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -468,16 +469,12 @@ export function TodayScreen() {
         </>
       )}
 
-      {unsynced && !error && !loading && (
-        <div className="pointer-events-none fixed md:hidden inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
-          <Toast type="notSynced" message={tt("unsynced")} actionLabel={tcap("retry")} onAction={() => tasksStore.retrySync()} className="pointer-events-auto" />
-        </div>
-      )}
-      {error && (
-        <div className="pointer-events-none fixed md:hidden inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
-          <Toast type="error" message={t("toastFailed")} actionLabel={tcap("retry")} onAction={() => tasksStore.load(scenario)} className="pointer-events-auto" />
-        </div>
-      )}
+      <ToastSlot show={unsynced && !error && !loading} className="pointer-events-none fixed md:hidden inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
+        <Toast type="notSynced" message={tt("unsynced")} actionLabel={tcap("retry")} onAction={() => tasksStore.retrySync()} className="pointer-events-auto" />
+      </ToastSlot>
+      <ToastSlot show={error} className="pointer-events-none fixed md:hidden inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
+        <Toast type="error" message={t("toastFailed")} actionLabel={tcap("retry")} onAction={() => tasksStore.load(scenario)} className="pointer-events-auto" />
+      </ToastSlot>
     </div>
   );
 }

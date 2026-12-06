@@ -8,6 +8,7 @@ import { Chip } from "@/components/ui/Chip";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import { ListRow } from "@/components/ui/ListRow";
+import { ToastSlot } from "@/components/motion/ToastSlot";
 import { Toast } from "@/components/ui/Toast";
 import { cx } from "@/lib/cx";
 import {
@@ -80,18 +81,16 @@ export function CaptureSheet({ open, onClose, initialTab = "expense" }: Props) {
       >
         {open && <CaptureForm key={String(open)} initialTab={initialTab} onClose={onClose} onSaved={saved} />}
       </dialog>
-      {toast && (
-        <div className="fixed inset-x-0 bottom-28 z-50 flex justify-center md:bottom-6">
-          <Toast
-            message={toast.message}
-            actionLabel={tc("undo")}
-            onAction={() => {
-              toast.undo();
-              setToast(null);
-            }}
-          />
-        </div>
-      )}
+      <ToastSlot show={!!toast} className="fixed inset-x-0 bottom-28 z-50 flex justify-center md:bottom-6">
+        <Toast
+          message={toast?.message ?? ""}
+          actionLabel={tc("undo")}
+          onAction={() => {
+            toast?.undo();
+            setToast(null);
+          }}
+        />
+      </ToastSlot>
     </>
   );
 }

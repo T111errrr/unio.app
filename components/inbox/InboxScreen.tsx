@@ -11,6 +11,7 @@ import { AnimatePresence } from "motion/react";
 import { Pop } from "@/components/motion/Pop";
 import { Sheet } from "@/components/ui/Sheet";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ToastSlot } from "@/components/motion/ToastSlot";
 import { Toast } from "@/components/ui/Toast";
 import { useRouter } from "@/i18n/navigation";
 import { cx } from "@/lib/cx";
@@ -242,24 +243,22 @@ export function InboxScreen() {
 
       <CompleteSheet item={wide ? null : fixing} onClose={() => setFixId(null)} onSave={complete} />
 
-      {(undo || (unsynced && !loading && !error)) && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
-          {undo ? (
-            <Toast
-              message={undo.label}
-              actionLabel={t("undo")}
-              onAction={() => {
-                undo.revert?.();
-                inboxStore.put(undo.item);
-                setUndo(null);
-              }}
-              className="pointer-events-auto"
-            />
-          ) : (
-            <Toast type="notSynced" message={t("unsynced")} actionLabel={tcap("retry")} onAction={() => inboxStore.retrySync()} className="pointer-events-auto" />
-          )}
-        </div>
-      )}
+      <ToastSlot show={!!(undo || (unsynced && !loading && !error))} className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
+        {undo ? (
+          <Toast
+            message={undo.label}
+            actionLabel={t("undo")}
+            onAction={() => {
+              undo.revert?.();
+              inboxStore.put(undo.item);
+              setUndo(null);
+            }}
+            className="pointer-events-auto"
+          />
+        ) : (
+          <Toast type="notSynced" message={t("unsynced")} actionLabel={tcap("retry")} onAction={() => inboxStore.retrySync()} className="pointer-events-auto" />
+        )}
+      </ToastSlot>
     </div>
   );
 }

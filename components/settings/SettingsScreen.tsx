@@ -8,6 +8,7 @@ import { Dialog } from "@/components/ui/Dialog";
 import { Icon, type IconName } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import { ListRow } from "@/components/ui/ListRow";
+import { ToastSlot } from "@/components/motion/ToastSlot";
 import { Toast } from "@/components/ui/Toast";
 import { ExportSheet } from "@/components/recap/ExportSheet";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -160,11 +161,9 @@ export function SettingsScreen() {
         <div className="lg:hidden">{back()}</div>
         <h2 className="t-title-1 hidden pt-1 lg:block">{t(`sub.${subKey}`)}</h2>
         {children}
-        {toast && (
-          <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
-            <Toast message={toast} className="pointer-events-auto" />
-          </div>
-        )}
+        <ToastSlot show={!!toast} className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
+          <Toast message={toast ?? ""} className="pointer-events-auto" />
+        </ToastSlot>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
 import { AnimatePresence } from "motion/react";
 import { Pop } from "@/components/motion/Pop";
+import { ToastSlot } from "@/components/motion/ToastSlot";
 import { Toast } from "@/components/ui/Toast";
 import { cx } from "@/lib/cx";
 import { categorySpent, compact, monthSpent, POCKET_ICON, rupiah } from "@/lib/finance/calc";
@@ -241,15 +242,13 @@ export function FinanceScreen() {
         onDone={(id) => setUndo({ label: t("transferred"), run: () => void financeStore.remove(id) })}
       />
 
-      {(undo || (unsynced && !loading && !error)) && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-50 flex justify-center md:bottom-8">
-          {undo ? (
-            <Toast message={undo.label} actionLabel={t("undo")} onAction={() => { undo.run(); setUndo(null); }} className="pointer-events-auto" />
-          ) : (
-            <Toast type="notSynced" message={t("unsynced")} actionLabel={tcap("retry")} onAction={() => financeStore.retrySync()} className="pointer-events-auto" />
-          )}
-        </div>
-      )}
+      <ToastSlot show={!!(undo || (unsynced && !loading && !error))} className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-50 flex justify-center md:bottom-8">
+        {undo ? (
+          <Toast message={undo.label} actionLabel={t("undo")} onAction={() => { undo.run(); setUndo(null); }} className="pointer-events-auto" />
+        ) : (
+          <Toast type="notSynced" message={t("unsynced")} actionLabel={tcap("retry")} onAction={() => financeStore.retrySync()} className="pointer-events-auto" />
+        )}
+      </ToastSlot>
     </div>
   );
 }

@@ -10,6 +10,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { IconButton } from "@/components/ui/IconButton";
 import { Skeleton } from "@/components/ui/Skeleton";
+import { ToastSlot } from "@/components/motion/ToastSlot";
 import { Toast } from "@/components/ui/Toast";
 import { cx } from "@/lib/cx";
 import { useMediaQuery } from "@/lib/use-media-query";
@@ -255,15 +256,13 @@ export function NotesScreen() {
 
       <NoteEditor panel={wide} note={openNote} folders={folders} onClose={() => setOpenId(null)} onDelete={remove} />
 
-      {(undoId || (unsynced && !error && !loading)) && (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
-          {undoId ? (
-            <Toast message={t("deleted")} actionLabel={t("undo")} onAction={() => { notesStore.restore(undoId); setUndoId(null); }} className="pointer-events-auto" />
-          ) : (
-            <Toast type="notSynced" message={t("unsynced")} actionLabel={tcap("retry")} onAction={() => notesStore.retrySync()} className="pointer-events-auto" />
-          )}
-        </div>
-      )}
+      <ToastSlot show={!!(undoId || (unsynced && !error && !loading))} className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
+        {undoId ? (
+          <Toast message={t("deleted")} actionLabel={t("undo")} onAction={() => { notesStore.restore(undoId); setUndoId(null); }} className="pointer-events-auto" />
+        ) : (
+          <Toast type="notSynced" message={t("unsynced")} actionLabel={tcap("retry")} onAction={() => notesStore.retrySync()} className="pointer-events-auto" />
+        )}
+      </ToastSlot>
     </div>
   );
 }

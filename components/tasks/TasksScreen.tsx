@@ -15,6 +15,7 @@ import { filterTasks, GROUP_ORDER, groupKeyOf, isOverdue, dayDiff, type TaskGrou
 import { tasksStore, useTasks } from "@/lib/tasks/store";
 import { TASK_LISTS, type Task, type TaskListId, type TasksView } from "@/lib/tasks/types";
 import { Dialog } from "@/components/ui/Dialog";
+import { ToastSlot } from "@/components/motion/ToastSlot";
 import { Toast } from "@/components/ui/Toast";
 import { AnimatePresence } from "motion/react";
 import { Pop } from "@/components/motion/Pop";
@@ -269,18 +270,16 @@ export function TasksScreen() {
         confirmLabel={tc("delete")}
         onConfirm={confirmDelete}
       />
-      {undoId && (
-        <div className="fixed inset-x-0 bottom-28 z-50 flex justify-center md:bottom-6">
-          <Toast
-            message={t("delete.toast")}
-            actionLabel={tc("undo")}
-            onAction={() => {
-              tasksStore.restore(undoId);
-              setUndoId(null);
-            }}
-          />
-        </div>
-      )}
+      <ToastSlot show={!!undoId} className="fixed inset-x-0 bottom-28 z-50 flex justify-center md:bottom-6">
+        <Toast
+          message={t("delete.toast")}
+          actionLabel={tc("undo")}
+          onAction={() => {
+            if (undoId) tasksStore.restore(undoId);
+            setUndoId(null);
+          }}
+        />
+      </ToastSlot>
     </div>
   );
 }
