@@ -22,12 +22,14 @@ export function groupKeyOf(task: Task, now: Date): TaskGroupKey {
 }
 
 export function isOverdue(task: Task, now: Date): boolean {
+  if (task.deletedAt) return false;
   if (!task.due || task.done) return false;
   return task.allDay ? dayDiff(task.due, now) < 0 : new Date(task.due).getTime() < now.getTime();
 }
 
 export function filterTasks(tasks: Task[], list: TaskListId | "all", view: TasksView, now: Date): Task[] {
   return tasks
+    .filter((t) => !t.deletedAt)
     .filter((t) => (list === "all" || t.list === list))
     .filter((t) => {
       if (view === "done") return t.done;
