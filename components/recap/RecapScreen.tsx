@@ -13,7 +13,11 @@ import { compact, rupiah } from "@/lib/finance/calc";
 import { financeStore, useFinance } from "@/lib/finance/store";
 import { buildRecap, rangeOf, shift, type Period } from "@/lib/recap/calc";
 import { tasksStore, useTasks } from "@/lib/tasks/store";
-import { ExportSheet } from "./ExportSheet";
+import dynamic from "next/dynamic";
+import { OnDemand } from "@/components/ui/OnDemand";
+
+const loadExport = () => import("@/components/recap/ExportSheet");
+const ExportSheet = dynamic(() => loadExport().then((m) => m.ExportSheet), { ssr: false });
 
 const CARD_P = "flex flex-col rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft)";
 const CARD_STATS = "flex flex-col rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft) md:border-0 md:bg-transparent md:p-0 md:shadow-none";
@@ -269,7 +273,11 @@ export function RecapScreen() {
         </>
       )}
 
-      {now && <ExportSheet open={exportOpen} onClose={() => setExportOpen(false)} txs={transactions} tasks={tasks} now={now} />}
+      {now && (
+        <OnDemand when={exportOpen} preload={loadExport}>
+          <ExportSheet open={exportOpen} onClose={() => setExportOpen(false)} txs={transactions} tasks={tasks} now={now} />
+        </OnDemand>
+      )}
     </div>
   );
 }

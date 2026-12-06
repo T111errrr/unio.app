@@ -10,7 +10,11 @@ import { IconButton } from "@/components/ui/IconButton";
 import { ListRow } from "@/components/ui/ListRow";
 import { ToastSlot } from "@/components/motion/ToastSlot";
 import { Toast } from "@/components/ui/Toast";
-import { ExportSheet } from "@/components/recap/ExportSheet";
+import dynamic from "next/dynamic";
+import { OnDemand } from "@/components/ui/OnDemand";
+
+const loadExport = () => import("@/components/recap/ExportSheet");
+const ExportSheet = dynamic(() => loadExport().then((m) => m.ExportSheet), { ssr: false });
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { cx } from "@/lib/cx";
 import { useFinance } from "@/lib/finance/store";
@@ -368,7 +372,11 @@ export function SettingsScreen() {
           <input value={confirmText} onChange={(e) => setConfirmText(e.target.value)} className="t-body h-14 rounded-(--radius-control) border-[1.5px] border-transparent bg-field px-5 outline-none focus:border-destructive focus:bg-surface" />
         </label>
         <Button tone="destructive" disabled={!ok} onClick={() => setToast(t("account.pending"))}>{t("account.delete")}</Button>
-        {now && <ExportSheet open={exportOpen} onClose={() => setExportOpen(false)} txs={transactions} tasks={tasks} now={now} />}
+        {now && (
+          <OnDemand when={exportOpen} preload={loadExport}>
+            <ExportSheet open={exportOpen} onClose={() => setExportOpen(false)} txs={transactions} tasks={tasks} now={now} />
+          </OnDemand>
+        )}
       </section>,
     );
   }
@@ -404,7 +412,11 @@ export function SettingsScreen() {
       </Group>
       <p className="t-footnote text-center text-ink-tertiary">Unio v1.0 · Rp0/bulan</p>
 
-      {now && <ExportSheet open={exportOpen} onClose={() => setExportOpen(false)} txs={transactions} tasks={tasks} now={now} />}
+      {now && (
+        <OnDemand when={exportOpen} preload={loadExport}>
+          <ExportSheet open={exportOpen} onClose={() => setExportOpen(false)} txs={transactions} tasks={tasks} now={now} />
+        </OnDemand>
+      )}
       <Dialog open={signOut} onClose={() => setSignOut(false)} title={t("signOutTitle")} message={t("signOutBody")} confirmLabel={t("signOut")} onConfirm={() => router.push("/login")} />
     </>,
   );

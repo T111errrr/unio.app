@@ -16,7 +16,11 @@ import { cx } from "@/lib/cx";
 import { useMediaQuery } from "@/lib/use-media-query";
 import { notesStore, useNotes, type Note } from "@/lib/notes/store";
 import { NoteCard } from "./NoteCard";
-import { NoteEditor } from "./NoteEditor";
+import dynamic from "next/dynamic";
+import { OnDemand } from "@/components/ui/OnDemand";
+
+const loadEditor = () => import("./NoteEditor");
+const NoteEditor = dynamic(() => loadEditor().then((m) => m.NoteEditor), { ssr: false });
 
 const CARD_P = "flex flex-col gap-2.5 rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft) md:border-0 md:bg-transparent md:p-0 md:shadow-none";
 const CARD = "rounded-(--radius-card) border border-border bg-surface px-4 py-3 shadow-(--shadow-card-soft)";
@@ -254,7 +258,9 @@ export function NotesScreen() {
 
       </div>
 
-      <NoteEditor panel={wide} note={openNote} folders={folders} onClose={() => setOpenId(null)} onDelete={remove} />
+      <OnDemand when={!!openNote} preload={loadEditor}>
+        <NoteEditor panel={wide} note={openNote} folders={folders} onClose={() => setOpenId(null)} onDelete={remove} />
+      </OnDemand>
 
       <ToastSlot show={!!(undoId || (unsynced && !error && !loading))} className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-30 flex justify-center md:bottom-8">
         {undoId ? (

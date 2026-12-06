@@ -14,11 +14,20 @@ import { Toast } from "@/components/ui/Toast";
 import { cx } from "@/lib/cx";
 import { categorySpent, compact, monthSpent, POCKET_ICON, rupiah } from "@/lib/finance/calc";
 import { financeStore, useFinance, type Transaction } from "@/lib/finance/store";
-import { AddPocketSheet } from "./AddPocketSheet";
-import { BudgetScreen } from "./BudgetScreen";
-import { PocketDetail } from "./PocketDetail";
-import { TransactionDetail } from "./TransactionDetail";
-import { TransferSheet } from "./TransferSheet";
+import dynamic from "next/dynamic";
+import { OnDemand } from "@/components/ui/OnDemand";
+
+// Sheet dan halaman detail dimuat malas (dipanaskan saat menganggur): halaman Keuangan terbuka dengan paket lebih kecil.
+const loadAddPocket = () => import("./AddPocketSheet");
+const loadBudget = () => import("./BudgetScreen");
+const loadPocket = () => import("./PocketDetail");
+const loadTxDetail = () => import("./TransactionDetail");
+const loadTransfer = () => import("./TransferSheet");
+const AddPocketSheet = dynamic(() => loadAddPocket().then((m) => m.AddPocketSheet), { ssr: false });
+const BudgetScreen = dynamic(() => loadBudget().then((m) => m.BudgetScreen), { ssr: false });
+const PocketDetail = dynamic(() => loadPocket().then((m) => m.PocketDetail), { ssr: false });
+const TransactionDetail = dynamic(() => loadTxDetail().then((m) => m.TransactionDetail), { ssr: false });
+const TransferSheet = dynamic(() => loadTransfer().then((m) => m.TransferSheet), { ssr: false });
 import { TxRow } from "./TxRow";
 
 const CARD_P = "flex flex-col rounded-(--radius-card) border border-border bg-surface p-4 shadow-(--shadow-card-soft)";
@@ -220,27 +229,37 @@ export function FinanceScreen() {
         </div>
       )}
 
-      <PocketDetail
-        pocket={pocket}
-        txs={transactions}
-        now={ref}
-        categoryLabel={catLabel}
-        onClose={() => setPocketId(null)}
-        onOpenTx={setTxId}
-        onTransfer={(from, to, amount) => setTransfer({ from, to, amount })}
-      />
-      <TransactionDetail tx={tx} categoryLabel={tx ? catLabel(tx.category) : ""} unsynced={unsynced} onClose={() => setTxId(null)} onDelete={deleteTx} />
-      <BudgetScreen open={budgetOpen} onClose={() => setBudgetOpen(false)} monthly={budget.monthly} categories={budget.categories} txs={transactions} now={ref} />
-      <AddPocketSheet open={addOpen} onClose={() => setAddOpen(false)} onAdded={() => undefined} />
-      <TransferSheet
-        open={transfer !== null}
-        pockets={pockets}
-        from={transfer?.from}
-        to={transfer?.to}
-        initialAmount={transfer?.amount}
-        onClose={() => setTransfer(null)}
-        onDone={(id) => setUndo({ label: t("transferred"), run: () => void financeStore.remove(id) })}
-      />
+      <OnDemand when={!!pocket} preload={loadPocket}>
+        <PocketDetail
+          pocket={pocket}
+          txs={transactions}
+          now={ref}
+          categoryLabel={catLabel}
+          onClose={() => setPocketId(null)}
+          onOpenTx={setTxId}
+          onTransfer={(from, to, amount) => setTransfer({ from, to, amount })}
+        />
+      </OnDemand>
+      <OnDemand when={!!tx} preload={loadTxDetail}>
+        <TransactionDetail tx={tx} categoryLabel={tx ? catLabel(tx.category) : ""} unsynced={unsynced} onClose={() => setTxId(null)} onDelete={deleteTx} />
+      </OnDemand>
+      <OnDemand when={budgetOpen} preload={loadBudget}>
+        <BudgetScreen open={budgetOpen} onClose={() => setBudgetOpen(false)} monthly={budget.monthly} categories={budget.categories} txs={transactions} now={ref} />
+      </OnDemand>
+      <OnDemand when={addOpen} preload={loadAddPocket}>
+        <AddPocketSheet open={addOpen} onClose={() => setAddOpen(false)} onAdded={() => undefined} />
+      </OnDemand>
+      <OnDemand when={transfer !== null} preload={loadTransfer}>
+        <TransferSheet
+          open={transfer !== null}
+          pockets={pockets}
+          from={transfer?.from}
+          to={transfer?.to}
+          initialAmount={transfer?.amount}
+          onClose={() => setTransfer(null)}
+          onDone={(id) => setUndo({ label: t("transferred"), run: () => void financeStore.remove(id) })}
+        />
+      </OnDemand>
 
       <ToastSlot show={!!(undo || (unsynced && !loading && !error))} className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+6.5rem)] z-50 flex justify-center md:bottom-8">
         {undo ? (

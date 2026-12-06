@@ -2,8 +2,14 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname } from "@/i18n/navigation";
-import { SearchOverlay } from "@/components/search/SearchOverlay";
-import { CaptureSheet } from "@/components/capture/CaptureSheet";
+import dynamic from "next/dynamic";
+import { OnDemand } from "@/components/ui/OnDemand";
+
+// Kode sheet/palet dimuat malas (dan dipanaskan saat browser menganggur), bukan ikut paket awal tiap halaman.
+const loadCapture = () => import("@/components/capture/CaptureSheet");
+const loadSearch = () => import("@/components/search/SearchOverlay");
+const CaptureSheet = dynamic(() => loadCapture().then((m) => m.CaptureSheet), { ssr: false });
+const SearchOverlay = dynamic(() => loadSearch().then((m) => m.SearchOverlay), { ssr: false });
 import { SidebarBody } from "./SidebarBody";
 import { TabBar } from "./TabBar";
 
@@ -72,8 +78,12 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main className="min-w-0 flex-1">{children}</main>
 
       <TabBar onCapture={() => openCapture()} />
-      <CaptureSheet initialTab={captureTab} open={captureOpen} onClose={() => setCaptureOpen(false)} />
-      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <OnDemand when={captureOpen} preload={loadCapture}>
+        <CaptureSheet initialTab={captureTab} open={captureOpen} onClose={() => setCaptureOpen(false)} />
+      </OnDemand>
+      <OnDemand when={searchOpen} preload={loadSearch}>
+        <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+      </OnDemand>
 
       {/* Drawer sidebar (hanya relevan di 768–1279 px). Esc dan klik di luar menutup. */}
       <dialog
@@ -84,7 +94,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         }}
         className="motion-drawer fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-62 max-w-none overflow-hidden bg-surface p-0 text-ink shadow-(--shadow-large) xl:hidden"
       >
-        <SidebarBody variant="full" onToggle={() => setDrawerOpen(false)} onNavigate={() => setDrawerOpen(false)} onSearch={() => { setDrawerOpen(false); setSearchOpen(true); }} onCapture={() => { setDrawerOpen(false); openCapture(); }} />
+        <OnDemand when={drawerOpen}>
+          <SidebarBody variant="full" onToggle={() => setDrawerOpen(false)} onNavigate={() => setDrawerOpen(false)} onSearch={() => { setDrawerOpen(false); setSearchOpen(true); }} onCapture={() => { setDrawerOpen(false); openCapture(); }} />
+        </OnDemand>
       </dialog>
     </div>
   );
