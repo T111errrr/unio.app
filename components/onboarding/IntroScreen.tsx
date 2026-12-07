@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { TopBar, type TopBarProps } from "./TopBar";
 
@@ -25,18 +28,22 @@ export function IntroScreen({ topBar, hero, title, accent, body, chips, centered
       <div aria-hidden="true" className="relative mx-auto min-h-90 max-h-110 w-full max-w-97.5 flex-1 overflow-visible">
         {hero}
       </div>
-      <div className={`flex flex-col gap-2.5 px-6 pt-2 ${centered ? "items-center text-center" : ""}`}>
+      <Reveal delay={0.12} className={`flex flex-col gap-2.5 px-6 pt-2 ${centered ? "items-center text-center" : ""}`}>
         <h1 className="t-large-title">
           {title}
           <span className="t-accent-serif block">{accent}</span>
         </h1>
         <p className="t-body text-ink-secondary">{body}</p>
-      </div>
-      {chips && <div className="flex justify-center gap-2 pt-5">{chips}</div>}
-      <div className="flex flex-col items-center gap-2 px-6 pb-[max(2.75rem,env(safe-area-inset-bottom))] pt-5">
+      </Reveal>
+      {chips && (
+        <Reveal delay={0.22} className="flex justify-center gap-2 pt-5">
+          {chips}
+        </Reveal>
+      )}
+      <Reveal delay={0.3} className="flex flex-col items-center gap-2 px-6 pb-[max(2.75rem,env(safe-area-inset-bottom))] pt-5">
         <Button onClick={onPrimary}>{primaryLabel}</Button>
         {secondary}
-      </div>
+      </Reveal>
     </div>
   );
 }

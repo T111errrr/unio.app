@@ -22,10 +22,10 @@ function StepCard({
   const t = useTranslations("onboarding");
   return (
     <div
-      className={`absolute flex flex-col gap-2.5 rounded-(--radius-xl) border border-border bg-surface p-4 ${
+      className={`onb-pop absolute flex flex-col gap-2.5 rounded-(--radius-xl) border border-border bg-surface p-4 ${
         elevated ? "shadow-(--shadow-card-elevated)" : "shadow-(--shadow-card-soft)"
       } ${className}`}
-      style={{ transform: `rotate(${rotate}deg)` }}
+      style={{ transform: `rotate(${rotate}deg)`, "--d": `${(3 - step) * 120 + 150}ms`, "--phase": `-${step * 0.9}s` } as React.CSSProperties}
     >
       <p className="t-caption-2 text-ink-tertiary">{t("step", { n: step })}</p>
       <p className="t-subheadline-em">{title}</p>
@@ -72,7 +72,8 @@ function Bubble({ className, tail }: { className: string; tail: "left" | "right"
   const t = useTranslations("onboarding");
   return (
     <span
-      className={`t-subheadline-em absolute whitespace-nowrap border border-border bg-surface px-3.5 py-2.5 shadow-(--shadow-card-soft) rounded-t-(--radius-card-inner) ${
+      style={{ "--d": tail === "left" ? "620ms" : "520ms", "--phase": tail === "left" ? "-1.6s" : "-0.6s" } as React.CSSProperties}
+      className={`onb-pop t-subheadline-em absolute whitespace-nowrap border border-border bg-surface px-3.5 py-2.5 shadow-(--shadow-card-soft) rounded-t-(--radius-card-inner) ${
         tail === "left" ? "rounded-br-(--radius-card-inner) rounded-bl-(--radius-s)" : "rounded-bl-(--radius-card-inner) rounded-br-(--radius-s)"
       } ${className}`}
     >

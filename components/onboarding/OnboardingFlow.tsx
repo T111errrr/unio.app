@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, m } from "motion/react";
+import { useSprings } from "@/components/motion/useSprings";
 import { useTranslations } from "next-intl";
 import { Link, useRouter } from "@/i18n/navigation";
 import { Button } from "@/components/ui/Button";
@@ -13,13 +15,34 @@ import { NotificationScreen } from "./NotificationScreen";
 
 type Step = "intro1" | "intro2" | "intro3" | "install" | "notif" | "blocked";
 
+/** Urutan layar: dipakai menentukan arah geser (maju dari kanan, mundur dari kiri). */
+const ORDER: Record<Step, number> = { intro1: 0, intro2: 1, intro3: 2, install: 3, notif: 4, blocked: 4 };
+
+const SLIDE = 36;
+const variants = {
+  enter: (dir: number) => ({ opacity: 0, x: dir * SLIDE }),
+  center: { opacity: 1, x: 0 },
+  exit: (dir: number) => ({ opacity: 0, x: dir * -SLIDE }),
+};
+
 /** Alur onboarding satu halaman: Intro 1–3 → Pasang aplikasi → Izin notifikasi (→ Diblokir). */
 export function OnboardingFlow() {
   const t = useTranslations("onboarding");
   const tc = useTranslations("common");
   const tn = useTranslations("nav");
   const router = useRouter();
-  const [step, setStep] = useState<Step>("intro1");
+  const [step, setStepRaw] = useState<Step>("intro1");
+  const [dir, setDir] = useState(1);
+  const { spring, reduce } = useSprings();
+  // Layar pertama tidak menggeser masuk (isinya sendiri yang muncul bergantian); layar berikutnya menggeser.
+  const first = useRef(true);
+  useEffect(() => {
+    first.current = false;
+  }, []);
+  const setStep = (next: Step) => {
+    setDir(ORDER[next] >= ORDER[step] ? 1 : -1);
+    setStepRaw(next);
+  };
 
   const finish = (status: "done" | "skipped") => {
     markOnboardingFinished(status);
@@ -39,6 +62,7 @@ export function OnboardingFlow() {
     </Button>
   );
 
+  const screen = (() => {
   switch (step) {
     case "intro1":
       return (
@@ -124,4 +148,23 @@ export function OnboardingFlow() {
         />
       );
   }
+  })();
+
+  return (
+    <AnimatePresence mode="wait" custom={dir}>
+      <m.div
+        key={step === "blocked" ? "notif" : step}
+        data-onb-step={step}
+        custom={dir}
+        variants={variants}
+        initial={first.current ? false : "enter"}
+        animate="center"
+        exit={{ ...variants.exit(dir), transition: { duration: reduce ? 0 : 0.16, ease: [0.4, 0, 0.6, 1] } }}
+        transition={spring}
+        className="min-h-dvh"
+      >
+        {screen}
+      </m.div>
+    </AnimatePresence>
+  );
 }

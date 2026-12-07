@@ -26,6 +26,8 @@ npx playwright test --ui                  # jendela interaktif (melihat langkah 
 | `inbox-search-settings.spec.ts` | Inbox (lengkapi, simpan tugas, hapus semua), Ctrl+K, Pengaturan (tema, bahasa, notifikasi, Shortcuts, Cabut key, Hapus akun), Recap, Catat cepat |
 | `persist-auth-onboarding.spec.ts` | Data tetap ada saat pindah halaman, Masuk/Daftar/Lupa password, onboarding, alur di HP (tab bar, geser tugas) |
 | `motion.spec.ts` | Animasi **diukur** per frame (tab bar, sheet pegas, layar penuh, sidebar, daftar, toast) dan "Kurangi gerakan" |
+| `splash.spec.ts` | Layar pemuatan (Splash), alur awal Intro/Today, `/?ulang=1`, Kurangi gerakan |
+| `onboarding-anim.spec.ts` | Animasi Intro **diukur**: geser maju/mundur antar layar, teks muncul bergantian, ornamen muncul + melayang, Kurangi gerakan |
 | `smoke.spec.ts` | Semua halaman di HP / tablet / desktop: tanpa error konsol, tanpa layar error, tanpa geser horizontal |
 
 ## Catatan

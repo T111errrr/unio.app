@@ -1,4 +1,7 @@
+"use client";
+
 import type { ReactNode } from "react";
+import { Reveal } from "@/components/motion/Reveal";
 import { TopBar, type TopBarProps } from "./TopBar";
 import { Brand } from "./Brand";
 
@@ -36,12 +39,18 @@ export function SplitScreen({ topBar, mobileVisual, desktopVisual, title, body, 
           <div className="hidden lg:block">
             <Brand />
           </div>
-          <div className="flex flex-col gap-2 px-6 pt-4 lg:px-0 lg:pt-3">
+          <Reveal delay={0.12} className="flex flex-col gap-2 px-6 pt-4 lg:px-0 lg:pt-3">
             <h1 className="t-large-title">{title}</h1>
             <p className="t-body text-ink-secondary">{body}</p>
-          </div>
-          {extra && <div className="px-6 pt-4 lg:px-0 lg:pt-0">{extra}</div>}
-          <div className="flex flex-col gap-3 px-6 pb-[max(3rem,env(safe-area-inset-bottom))] pt-5 lg:gap-5 lg:p-0">{actions}</div>
+          </Reveal>
+          {extra && (
+            <Reveal delay={0.22} className="px-6 pt-4 lg:px-0 lg:pt-0">
+              {extra}
+            </Reveal>
+          )}
+          <Reveal delay={0.3} className="flex flex-col gap-3 px-6 pb-[max(3rem,env(safe-area-inset-bottom))] pt-5 lg:gap-5 lg:p-0">
+            {actions}
+          </Reveal>
         </div>
       </div>
     </div>

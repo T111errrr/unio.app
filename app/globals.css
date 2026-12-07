@@ -242,10 +242,10 @@ html[data-splash="off"] .splash {
 }
 @layer components {
   .splash-mark {
-    animation: unio-splash-float 3200ms ease-in-out infinite;
+    animation: unio-splash-float var(--duration-ambient) ease-in-out infinite;
   }
   .splash-eye {
-    animation: unio-splash-blink 3200ms ease-in-out infinite;
+    animation: unio-splash-blink var(--duration-ambient) ease-in-out infinite;
     transform-origin: center;
   }
 }
@@ -270,5 +270,37 @@ html[data-splash="off"] .splash {
 }
 html[data-reduce-motion="true"] .splash-mark,
 html[data-reduce-motion="true"] .splash-eye {
+  animation: none;
+}
+
+/* Onboarding: ornamen/kartu "muncul" (membesar + memudar, bergantian lewat --d) lalu melayang halus (fase berbeda lewat --phase).
+   Melayang memakai margin-top (bukan translate) supaya tidak bentrok dengan penengah -translate-* milik maskot. */
+:root {
+  --duration-ambient: 3600ms;
+}
+@layer components {
+  .onb-pop {
+    animation:
+      unio-onb-pop 560ms var(--ease-spring) var(--d, 0ms) backwards,
+      unio-onb-float var(--duration-ambient) ease-in-out var(--phase, 0s) infinite;
+  }
+}
+@keyframes unio-onb-pop {
+  from {
+    opacity: 0;
+    scale: 0.7;
+  }
+}
+@keyframes unio-onb-float {
+  50% {
+    margin-top: -8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .onb-pop {
+    animation: none;
+  }
+}
+html[data-reduce-motion="true"] .onb-pop {
   animation: none;
 }

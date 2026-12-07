@@ -34,7 +34,7 @@ export function TopBar({ leading, leadingLabel, onLeading, total, current }: Top
           <span
             key={i}
             className={cx(
-              "h-[3px] rounded-(--radius-xs) transition-all duration-(--duration-fade)",
+              "h-[3px] rounded-(--radius-xs) transition-all duration-(--duration-sheet) ease-(--ease-spring)",
               i <= current ? "bg-ink" : "bg-track",
               i === current ? "w-7" : "w-4",
             )}
