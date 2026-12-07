@@ -1,0 +1,28 @@
+name: Kecepatan (Lighthouse)
+
+# Mengukur kecepatan halaman utama versi HP pada build produksi. Gagal bila skor Performa < 80
+# atau Aksesibilitas < 90. Hanya saat Pull Request (hemat menit gratis). Lokal: npm run lighthouse
+on:
+  pull_request:
+
+jobs:
+  lighthouse:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://example.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-anon-key
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - run: npm run lighthouse
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: laporan-lighthouse
+          path: .lighthouse/
+          retention-days: 7

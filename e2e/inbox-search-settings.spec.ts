@@ -1,4 +1,4 @@
-import { test, expect, DESKTOP, viaSidebar, openCapture } from "./fixtures";
+import { test, expect, DESKTOP, MOBILE, viaSidebar, openCapture } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 test.use({ viewport: DESKTOP });
@@ -153,4 +153,18 @@ test("Catat cepat: 'kopi 25rb' terbaca dan tersimpan", async ({ page }) => {
   await expect(dialog).toContainText("25.000");
   await dialog.getByRole("button", { name: "Simpan", exact: true }).click();
   await expect(page.getByText("Tersimpan")).toBeVisible();
+});
+
+test.describe("Inbox mobile: tombol ⋯", () => {
+  test.use({ viewport: MOBILE });
+
+  test("Hapus semua dari menu ⋯, lalu Undo", async ({ page }) => {
+    await page.goto("/inbox");
+    await expect(page.getByText("Lengkapi entri").or(page.getByRole("heading", { name: "Inbox" }))).toBeVisible();
+    await page.getByRole("button", { name: "Opsi lainnya" }).click();
+    await page.getByRole("menuitem", { name: "Hapus semua" }).click();
+    await expect(page.getByText("Inbox bersih")).toBeVisible();
+    await page.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(page.getByText("Inbox bersih")).toBeHidden();
+  });
 });

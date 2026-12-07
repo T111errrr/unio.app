@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
+import { ActionMenu } from "@/components/ui/ActionMenu";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
 import { Icon } from "@/components/ui/Icon";
@@ -103,7 +104,11 @@ export function InboxScreen() {
       <header className="grid grid-cols-[44px_1fr_44px] items-center gap-2 py-2 md:hidden">
         <IconButton icon="chevron-left" label={tc("back")} className="size-11" onClick={() => router.back()} />
         <h1 className="t-headline text-center">{t("title")}</h1>
-        <span aria-hidden className="size-11" />
+        {items.length > 0 && !loading && !error ? (
+          <ActionMenu label={t("more")} items={[{ icon: "delete", label: t("deleteAll"), destructive: true, onSelect: removeAll }]} />
+        ) : (
+          <span aria-hidden className="size-11" />
+        )}
       </header>
       <div className="hidden items-start justify-between gap-3 md:flex">
         <h1 className="t-large-title">{t("title")}</h1>
