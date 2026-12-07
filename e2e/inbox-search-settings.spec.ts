@@ -131,7 +131,8 @@ test.describe("Recap", () => {
   test("tab periode, navigasi periode, dan Ekspor CSV", async ({ page }) => {
     await page.goto("/recap");
     const main = page.locator("main");
-    await expect(main).toContainText("Pemasukan");
+    // Awal minggu data contoh baru 1–2 hari, jadi Recap mingguan bisa menampilkan "Data belum cukup" (aturan minimal 3 hari).
+    await expect(main).toContainText(/Pemasukan|Data belum cukup/);
     await main.getByRole("button", { name: "Bulanan" }).click();
     await expect(main).toContainText(/Januari|Februari|Maret|April|Mei|Juni|Juli|Agustus|September|Oktober|November|Desember/);
     await main.getByRole("button", { name: "Harian" }).click();

@@ -1,29 +1,26 @@
-import { z } from "zod";
-
+/** Tipe tugas (TypeScript murni, tanpa kode Zod). Skema validasinya ada di `schema.ts`. */
 export const TASK_LISTS = ["kantor", "pribadi", "ide"] as const;
 export type TaskListId = (typeof TASK_LISTS)[number];
 
-export const subtaskSchema = z.object({ id: z.string(), title: z.string().min(1), done: z.boolean().default(false) });
-export type Subtask = z.infer<typeof subtaskSchema>;
+export type Subtask = { id: string; title: string; done: boolean };
 
-export const taskSchema = z.object({
-  id: z.string(),
-  title: z.string().min(1),
-  list: z.enum(TASK_LISTS),
+export type Task = {
+  id: string;
+  title: string;
+  list: TaskListId;
   /** ISO 8601; null = tanpa tenggat */
-  due: z.string().nullable(),
+  due: string | null;
   /** Bila true, jam tidak ditampilkan */
-  allDay: z.boolean().default(false),
-  priority: z.boolean().default(false),
-  done: z.boolean().default(false),
-  repeat: z.enum(["weekly"]).nullable().default(null),
-  notes: z.string().default(""),
-  tags: z.array(z.string()).default([]),
-  subtasks: z.array(subtaskSchema).default([]),
+  allDay: boolean;
+  priority: boolean;
+  done: boolean;
+  repeat: "weekly" | null;
+  notes: string;
+  tags: string[];
+  subtasks: Subtask[];
   /** Hapus = soft delete (Undo 5 detik di tugas 2.03) */
-  deletedAt: z.string().nullable().default(null),
-});
+  deletedAt: string | null;
+};
 
-export type Task = z.infer<typeof taskSchema>;
 export type TasksStatus = "loading" | "ready" | "error";
 export type TasksView = "today" | "upcoming" | "done";
