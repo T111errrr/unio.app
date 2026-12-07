@@ -28,6 +28,7 @@ npx playwright test --ui                  # jendela interaktif (melihat langkah 
 | `motion.spec.ts` | Animasi **diukur** per frame (tab bar, sheet pegas, layar penuh, sidebar, daftar, toast) dan "Kurangi gerakan" |
 | `splash.spec.ts` | Layar pemuatan (Splash), alur awal Intro/Today, `/?ulang=1`, Kurangi gerakan |
 | `onboarding-anim.spec.ts` | Animasi Intro **diukur**: geser maju/mundur antar layar, teks muncul bergantian, ornamen muncul + melayang, Kurangi gerakan |
+| `pwa.spec.ts` | PWA (hanya build produksi: CI, atau `E2E_PROD=1` dengan `npm run start`): gambar splash iOS (24 gambar, ukuran piksel), manifest, service worker (cache + offline) |
 | `smoke.spec.ts` | Semua halaman di HP / tablet / desktop: tanpa error konsol, tanpa layar error, tanpa geser horizontal |
 
 ## Catatan

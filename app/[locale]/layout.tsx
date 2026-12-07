@@ -4,6 +4,8 @@ import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { MotionProvider } from "@/components/motion/MotionProvider";
+import { RegisterServiceWorker } from "@/components/motion/RegisterServiceWorker";
+import { iosStartupImages } from "@/lib/ios-splash";
 import { LOCALE_INIT_SCRIPT, THEME_INIT_SCRIPT } from "@/lib/theme";
 import { SPLASH_INIT_SCRIPT } from "@/lib/splash";
 import { Splash } from "@/components/splash/Splash";
@@ -21,7 +23,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: t("name"),
     description: t("tagline"),
     applicationName: t("name"),
-    appleWebApp: { capable: true, title: t("name"), statusBarStyle: "default" },
+    appleWebApp: { capable: true, title: t("name"), statusBarStyle: "default", startupImage: iosStartupImages },
     icons: {
       icon: [{ url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
       apple: "/icons/apple-touch-icon.png",
@@ -31,7 +33,7 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f4f4" },
     { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
   viewportFit: "cover",
@@ -57,6 +59,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider>
           <MotionProvider>
             <Splash />
+            <RegisterServiceWorker />
             {children}
           </MotionProvider>
         </NextIntlClientProvider>

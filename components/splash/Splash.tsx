@@ -78,7 +78,7 @@ export function Splash() {
         <span className="splash-eye h-8 w-3 rounded-(--radius-full) bg-on-card-dark" />
         <span className="splash-eye h-8 w-3 rounded-(--radius-full) bg-on-card-dark" />
       </div>
-      <div className="flex flex-col items-center gap-1 text-center">
+      <div className="splash-text flex flex-col items-center gap-1 text-center">
         <p className="t-title-2">{t("name")}</p>
         <p className="t-accent-serif-sm text-ink-secondary">{t("tagline")}</p>
       </div>

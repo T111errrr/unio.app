@@ -304,3 +304,24 @@ html[data-reduce-motion="true"] .splash-eye {
 html[data-reduce-motion="true"] .onb-pop {
   animation: none;
 }
+
+/* Gambar splash iOS hanya berisi maskot; teks di layar pemuatan memudar masuk sesudahnya, jadi peralihannya terasa disengaja. */
+@layer components {
+  .splash-text {
+    animation: unio-splash-text-in 500ms var(--ease-ios) 250ms backwards;
+  }
+}
+@keyframes unio-splash-text-in {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-text {
+    animation: none;
+  }
+}
+html[data-reduce-motion="true"] .splash-text {
+  animation: none;
+}
