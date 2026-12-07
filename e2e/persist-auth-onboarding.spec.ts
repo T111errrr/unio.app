@@ -4,6 +4,9 @@ test.describe("Data tetap ada saat pindah halaman (desktop)", () => {
   test.use({ viewport: DESKTOP });
 
   test("pengeluaran dan catatan baru tidak hilang setelah pindah menu", async ({ page }) => {
+    // hangatkan rute (server dev mengompilasi halaman saat pertama diminta)
+    await page.request.get("/finance");
+    await page.request.get("/notes");
     await page.goto("/today");
 
     await openCapture(page);

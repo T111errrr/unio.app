@@ -5,6 +5,8 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { routing } from "@/i18n/routing";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { LOCALE_INIT_SCRIPT, THEME_INIT_SCRIPT } from "@/lib/theme";
+import { SPLASH_INIT_SCRIPT } from "@/lib/splash";
+import { Splash } from "@/components/splash/Splash";
 import "@fontsource/instrument-serif/latin-400-italic.css";
 import "../globals.css";
 
@@ -49,11 +51,14 @@ export default async function LocaleLayout({
   return (
     <html lang={locale} data-theme="system" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + LOCALE_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + SPLASH_INIT_SCRIPT + LOCALE_INIT_SCRIPT }} />
       </head>
       <body>
         <NextIntlClientProvider>
-          <MotionProvider>{children}</MotionProvider>
+          <MotionProvider>
+            <Splash />
+            {children}
+          </MotionProvider>
         </NextIntlClientProvider>
       </body>
     </html>

@@ -235,3 +235,40 @@ body {
     line-height: 24px;
   }
 }
+
+/* Layar pemuatan (Splash): disembunyikan skrip awal bila sudah tampil di sesi ini. Kedip + melayang halus pada maskot. */
+html[data-splash="off"] .splash {
+  display: none;
+}
+@layer components {
+  .splash-mark {
+    animation: unio-splash-float 3200ms ease-in-out infinite;
+  }
+  .splash-eye {
+    animation: unio-splash-blink 3200ms ease-in-out infinite;
+    transform-origin: center;
+  }
+}
+@keyframes unio-splash-float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+@keyframes unio-splash-blink {
+  0%, 42%, 50%, 100% {
+    scale: 1 1;
+  }
+  46% {
+    scale: 1 0.1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .splash-mark,
+  .splash-eye {
+    animation: none;
+  }
+}
+html[data-reduce-motion="true"] .splash-mark,
+html[data-reduce-motion="true"] .splash-eye {
+  animation: none;
+}
